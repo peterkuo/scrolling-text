@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webScrollingText — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="Turn your phone or tablet into a scrolling LED sign. Type a message, adjust the speed and color, and show it full screen, even offline.">
   <title>webScrollingText</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./sign.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -22,23 +23,66 @@
 <body>
   <main>
     <header>
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 8-8 8 8 8m8-16-8 8 8 8"/></svg>
       <strong dir="ltr">webScrollingText</strong>
       <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.3" ry="9.3"/><path d="M3 12h18"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <button id="help" aria-label="Help" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M9 9a3.1 3.1 0 1 1 4.6 2.7Q12 12.5 12 14m0 3v.1"/></svg></button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div id="board" dir="ltr">
+      <canvas id="screen" role="img"></canvas>
+      <button id="led" aria-pressed="true" aria-label="LED"><span class="dots"></span>LED</button>
+      <button id="preview" aria-label="Preview">
+        <svg class="play" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z"/></svg>
+        <svg class="pause" aria-hidden="true"><path d="M8.5 6v12m7-12v12"/></svg>
+      </button>
+      <button id="exit" aria-label="Close"></button>
+    </div>
+    <div class="editor">
+      <div class="field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1ZM14 6l4 4"/></svg>
+        <input id="message" type="text" dir="auto" value="Hello, Taiwan! ♥" maxlength="300" autocomplete="off" spellcheck="false" aria-label="Message" placeholder="Type a message">
+        <button id="clear" aria-label="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10m0-10L7 17"/></svg></button>
+      </div>
+      <button id="show">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        <span data-text="show">Full screen</span>
+      </button>
+    </div>
+    <div class="controls">
+      <div class="setting slider">
+        <label for="speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 18a9.6 9.6 0 1 1 16.8 0H3.6ZM12 14l4-5"/><circle cx="12" cy="14" r="1"/></svg><span data-text="speed">Speed</span></label>
+        <output for="speed" id="rate" dir="ltr"></output>
+        <input type="range" id="speed" min="25" max="175" step="5" value="100">
+      </div>
+      <div class="setting slider">
+        <label for="size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h8M6 8v11M10 5h12M16 5v14"/></svg><span data-text="size">Text size</span></label>
+        <output for="size" id="percent" dir="ltr"></output>
+        <input type="range" id="size" min="25" max="100" step="1" value="75">
+      </div>
+      <div class="setting palette">
+        <span id="colorLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19c3.8 0 0-4 2.3-5.6 1.5-1 7.2 1.2 7.2-5.2 0-4.4-4.7-8.2-9.5-8.2Z"/><path stroke-width="3" d="M6.5 12v.1M9 7.5v.1M14 7.2v.1M17.7 10.7v.1"/></svg><span data-text="color">Color</span></span>
+        <div id="colors" role="group" aria-labelledby="colorLabel" dir="ltr"></div>
+      </div>
+      <div class="setting motion">
+        <span id="directionLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg><span data-text="direction">Direction</span></span>
+        <div id="directions" role="group" aria-labelledby="directionLabel" dir="ltr">
+          <button id="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4l6-6M4 12l6 6"/></svg></button>
+          <button id="still" data-text="still">Still</button>
+          <button id="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-6-6m6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <p data-text="guide"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webScrollingText.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>

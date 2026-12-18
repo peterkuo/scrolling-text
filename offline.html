@@ -4,56 +4,239 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webScrollingText — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="Turn your phone or tablet into a scrolling LED sign. Type a message, adjust the speed and color, and show it full screen, even offline.">
   <title>webScrollingText</title>
   <meta name="robots" content="noindex">
   <style>
-:root { font: 100%/1.5 system-ui,sans-serif; background:#f5f3ec; color:#2c382f }
+:root { font: 16px/1.4 system-ui, sans-serif; background:#f7f6f2; color:#252522; --accent:#ffcb39; --line:#dfded7; --gap:clamp(20px,3.5vh,40px) }
 * { box-sizing:border-box }
-body { margin:0; padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
+body { margin:0; padding:env(safe-area-inset-top) max(5vw,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left)) }
+main { max-width:1024px; margin:auto; display:grid; grid-template-columns:minmax(0,1fr) }
+header, form, .field, .editor, .setting, .setting label, .setting>span, #colors, #directions, button, .language { display:flex; align-items:center }
+header { height:clamp(76px,10vh,100px) }
+.mark { width:32px; height:32px; background:var(--accent); border-radius:9px; stroke-width:3.3; margin-inline-end:10px }
+strong { font-size:1.14rem; font-weight:680; letter-spacing:-.045em }
+#version { font-size:.78rem; color:#716f65; margin-inline:9px auto; font-variant-numeric:tabular-nums }
+svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+button, select, input, #offline { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button, .language { border:0; background:transparent; min-height:44px; min-width:44px; justify-content:center; padding:0; border-radius:10px; position:relative }
+.language { margin-inline-end:4px }
+select { opacity:0; position:absolute; inset:0; width:100%; height:100% }
 button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
+:focus-visible, .language:focus-within, .field:focus-within { outline:3px solid #926711; outline-offset:2px }
+#board { background:#131412; height:clamp(245px,42vh,450px); border-radius:24px; overflow:hidden; position:relative; color:white; isolation:isolate }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
+#led, #preview { position:absolute; bottom:14px; color:#eeeee9 }
+#led { left:18px; gap:8px; font-size:.81rem; letter-spacing:.04em; font-weight:650; padding-inline:8px }
+.dots { width:18px; height:18px; background:radial-gradient(circle,currentColor 1.65px,transparent 2px) 0 0/6px 6px }
+#led[aria-pressed=true] { color:var(--accent) }
+#preview { right:18px; background:#ffffff18; border:1px solid #ffffff20; border-radius:50% }
+.play { fill:currentColor }
+.pause { stroke-width:3.5 }
+#preview[aria-pressed=true] .play, #preview[aria-pressed=false] .pause, #exit, .present #led, .present #preview { display:none }
+.present { overflow:hidden; background:#10110f }
+.present #board { position:fixed; inset:0; height:100%; z-index:2; border-radius:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+.present canvas { position:static }
+.present #exit { display:flex; position:absolute; inset:0; width:100%; height:100%; color:white; align-items:flex-end; padding-bottom:max(8px,env(safe-area-inset-bottom)); outline-offset:-4px }
+#exit::after { content:attr(aria-label); font-size:.9rem; background:#363733; padding:6px 14px; border-radius:30px; animation:fade 2.4s forwards }
+@keyframes fade { 70% {opacity:1} to {opacity:0} }
+.editor { gap:16px; margin-block:clamp(16px,2.8vh,28px) var(--gap) }
+.field, #show { height:62px; border-radius:15px; gap:14px }
+.field { background:white; border:1px solid #d8d7cf; flex:1; min-width:0; padding-inline:20px 10px; color:#74736b }
+#message { cursor:text; border:0; background:transparent; min-width:0; flex:1; outline:none; color:#252522; font-size:1.16rem; padding:0; height:100% }
+#clear:disabled { visibility:hidden }
+#show { background:var(--accent); font-size:1.08rem; font-weight:660; padding:0 30px; min-width:22%; max-width:45%; gap:10px; line-height:1.15 }
+#show svg { stroke-width:2.3 }
+button:disabled { opacity:.45; cursor:default }
+.controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(40px,7vw,90px); row-gap:12px; padding:0 4px }
+.setting { justify-content:space-between; flex-wrap:wrap; column-gap:10px; font-weight:590 }
+.setting label,.setting>span { gap:10px }
+.setting svg { width:21px; height:21px }
+.slider { padding-bottom:10px; border-bottom:1px solid var(--line); row-gap:5px }
+.slider.muted { opacity:.5 }
+output { font-size:.94rem; font-weight:550; color:#66655e; font-variant-numeric:tabular-nums }
+input[type=range] { appearance:none; -webkit-appearance:none; width:100%; height:44px; margin:0; background:transparent; --rail:linear-gradient(to right,#30312c var(--fill),#dbdad4 var(--fill)) }
+input[type=range]:dir(rtl) { --rail:linear-gradient(to left,#30312c var(--fill),#dbdad4 var(--fill)) }
+input::-webkit-slider-runnable-track { background:var(--rail); height:5px; border-radius:5px }
+input::-moz-range-track { background:var(--rail); height:5px; border-radius:5px }
+input::-webkit-slider-thumb { appearance:none; margin-top:-9px; width:23px; height:23px; border-radius:50%; background:white; border:2px solid #30312c; box-shadow:0 2px 4px #0002 }
+input::-moz-range-thumb { width:19px; height:19px; border-radius:50%; background:white; border:2px solid #30312c }
+.palette, .motion { padding-top:10px; row-gap:6px }
+#colors { justify-content:space-between; width:min(100%,276px) }
+#colors button { flex:1; min-width:0 }
+#colors button::before { content:''; width:28px; height:28px; border-radius:50%; background:var(--ink); box-shadow:inset 0 0 0 1px #0002 }
+#colors [aria-pressed=true]::before { outline:2px solid #292925; outline-offset:3px }
+#colors svg { position:absolute; width:18px; height:18px; stroke-width:3 }
+#colors [aria-pressed=false] svg { display:none }
+#directions { width:min(100%,256px); padding:4px; background:#e9e8e2; border-radius:14px }
+#directions button { flex:1; padding:0 6px; font-size:.93rem }
+#directions [aria-pressed=true] { background:white; box-shadow:0 1px 4px #0002 }
+@media (hover:hover) {
+  header button:hover, #clear:hover, #close:hover, #directions [aria-pressed=false]:hover,.language:hover { background-color:#0000000b }
+  #show:hover { background-color:#ffc317 }
+  #led:hover,#preview:hover { background-color:#ffffff24 }
+}
+dialog { color:inherit; width:min(92vw,30rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffefb; padding:0 22px 22px; overflow-wrap:anywhere }
+dialog::backdrop { background:#17171170 }
+form { position:sticky; top:0; background:inherit; padding-block:12px; justify-content:space-between }
+#close { font-size:1.75rem }
+h2 { margin:0; font-size:1.2rem }
+h3 { margin-bottom:.25rem; font-size:1rem }
 p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-footer a,summary { color:#345747; cursor:pointer }
+#offline { display:block; margin-top:1rem; text-align:center; background:var(--accent); text-decoration:none; font-weight:600; border-radius:12px; padding:12px }
+#offline small { display:block; font-weight:450 }
+footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
+footer a,summary { color:inherit; cursor:pointer }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
+@media (max-width:1050px) {
+  .controls { column-gap:5vw }
+  .palette,.motion { align-content:stretch; flex-direction:column; align-items:stretch; justify-content:start }
+  #colors,#directions { width:100% }
+  #colors { height:52px }
+}
+@media (max-width:660px) and (orientation:portrait), (max-width:540px) {
+  body { padding-inline: max(4vw,env(safe-area-inset-left)) max(4vw,env(safe-area-inset-right)); padding-bottom:max(14px,env(safe-area-inset-bottom)) }
+  header { height:62px }
+  strong { font-size:1rem }
+  .mark { width:27px; height:27px; margin-inline-end:7px }
+  .language { margin-inline-end:0 }
+  #version { margin-inline-start:6px; font-size:.72rem }
+  #board { height:clamp(155px,calc(100svh - 472px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
+  #led,#preview { bottom:6px }
+  #led { left:7px }
+  #preview { right:9px }
+  .editor { display:contents }
+  .field,#show { height:54px; border-radius:13px; gap:10px }
+  .field { margin-block:14px 18px; padding-inline:14px 5px }
+  #message { font-size:1.05rem }
+  #show { grid-row:5; max-width:none; margin-top:18px; padding-inline:12px }
+  .controls { column-gap:7vw; row-gap:12px; padding-inline:2px }
+  .setting { align-content:center; column-gap:4px; font-size:.92rem }
+  .setting label,.setting>span { gap:5px }
+  .setting svg { width:18px; height:18px }
+  .slider { row-gap:2px; padding-bottom:0; border:0 }
+  output { font-size:.83rem }
+  .slider label { max-width:calc(100% - 44px) }
+  .slider { align-content:start; line-height:21px }
+  .slider label span { overflow-wrap:anywhere }
+  .slider label svg { display:none }
+  :is(:lang(zh),:lang(ko),:lang(en)) .slider label svg { display:block }
+  .palette,.motion { grid-column:1/-1; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--line) }
+  #directions,#colors { flex:1; max-width:71%; min-width:0 }
+  #colors button::before { width:24px; height:24px }
+  #directions button { padding-inline:3px }
+}
+@media (orientation:landscape) and (max-height:550px) and (min-width:541px) {
+  body { padding-inline:max(3vw,env(safe-area-inset-left)) max(3vw,env(safe-area-inset-right)); padding-bottom:max(8px,env(safe-area-inset-bottom)) }
+  header { height:50px; grid-column:1/-1 }
+  main { grid-template-columns:minmax(0,1fr) minmax(252px,40%); column-gap:20px }
+  #board { height:100%; min-height:154px; border-radius:16px }
+  .editor { grid-row:3; grid-column:1/-1; margin:12px 0 0; gap:12px }
+  .field,#show { height:50px }
+  .controls { display:flex; flex-direction:column; justify-content:space-evenly; gap:3px; min-height:calc(100svh - 136px - env(safe-area-inset-bottom)); padding:0 }
+  .setting { flex-direction:row; align-content:center; align-items:center; justify-content:space-between; font-size:.9rem; border:0; padding:0; gap:2px }
+  .setting label,.setting>span { gap:5px }
+  .setting label svg,.setting>span svg { display:none }
+  input[type=range] { height:32px }
+  #directions,#colors { max-width:72%; min-width:0; flex:1 }
+  #directions { padding:2px }
+  #colors button::before { width:21px; height:21px }
+  #led,#preview { bottom:7px }
+}
+
+.matrix { background:radial-gradient(circle closest-side,#ffffff0b 72%,transparent 94%) center/var(--pitch) var(--pitch) }
+
+@media (max-width:540px) and (max-height:650px) {
+  header { height:52px }
+  .field { margin-block:10px 12px }
+  .field,#show { height:48px }
+  .controls { row-gap:6px }
+  #show { margin-top:10px }
+  .palette,.motion { padding-top:5px }
+}
+@media (min-width:1051px) and (max-width:1140px) {
+  #colors, #directions { width:62% }
+}
+
+@media (max-width:360px) {
+  .setting>span svg { display:none }
+  .slider { font-size:.84rem }
+  #colors button::before { width:22px; height:22px }
+}
+@media (orientation:landscape) and (max-height:350px) and (min-width:541px) {
+  header { height:44px }
+  .controls { gap:0; min-height:calc(100svh - 112px - env(safe-area-inset-bottom)) }
+  .editor { margin-top:6px }
+  .field,#show { height:46px }
+  #colors button::before { width:19px; height:19px }
+  .setting { font-size:.84rem }
+}
 </style>
 </head>
 <body>
   <main>
     <header>
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 8-8 8 8 8m8-16-8 8 8 8"/></svg>
       <strong dir="ltr">webScrollingText</strong>
       <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.3" ry="9.3"/><path d="M3 12h18"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <button id="help" aria-label="Help" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M9 9a3.1 3.1 0 1 1 4.6 2.7Q12 12.5 12 14m0 3v.1"/></svg></button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div id="board" dir="ltr">
+      <canvas id="screen" role="img"></canvas>
+      <button id="led" aria-pressed="true" aria-label="LED"><span class="dots"></span>LED</button>
+      <button id="preview" aria-label="Preview">
+        <svg class="play" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z"/></svg>
+        <svg class="pause" aria-hidden="true"><path d="M8.5 6v12m7-12v12"/></svg>
+      </button>
+      <button id="exit" aria-label="Close"></button>
+    </div>
+    <div class="editor">
+      <div class="field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1ZM14 6l4 4"/></svg>
+        <input id="message" type="text" dir="auto" value="Hello, Taiwan! ♥" maxlength="300" autocomplete="off" spellcheck="false" aria-label="Message" placeholder="Type a message">
+        <button id="clear" aria-label="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10m0-10L7 17"/></svg></button>
+      </div>
+      <button id="show">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        <span data-text="show">Full screen</span>
+      </button>
+    </div>
+    <div class="controls">
+      <div class="setting slider">
+        <label for="speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 18a9.6 9.6 0 1 1 16.8 0H3.6ZM12 14l4-5"/><circle cx="12" cy="14" r="1"/></svg><span data-text="speed">Speed</span></label>
+        <output for="speed" id="rate" dir="ltr"></output>
+        <input type="range" id="speed" min="25" max="175" step="5" value="100">
+      </div>
+      <div class="setting slider">
+        <label for="size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h8M6 8v11M10 5h12M16 5v14"/></svg><span data-text="size">Text size</span></label>
+        <output for="size" id="percent" dir="ltr"></output>
+        <input type="range" id="size" min="25" max="100" step="1" value="75">
+      </div>
+      <div class="setting palette">
+        <span id="colorLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19c3.8 0 0-4 2.3-5.6 1.5-1 7.2 1.2 7.2-5.2 0-4.4-4.7-8.2-9.5-8.2Z"/><path stroke-width="3" d="M6.5 12v.1M9 7.5v.1M14 7.2v.1M17.7 10.7v.1"/></svg><span data-text="color">Color</span></span>
+        <div id="colors" role="group" aria-labelledby="colorLabel" dir="ltr"></div>
+      </div>
+      <div class="setting motion">
+        <span id="directionLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg><span data-text="direction">Direction</span></span>
+        <div id="directions" role="group" aria-labelledby="directionLabel" dir="ltr">
+          <button id="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4l6-6M4 12l6 6"/></svg></button>
+          <button id="still" data-text="still">Still</button>
+          <button id="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-6-6m6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <p data-text="guide"></p>
     <footer>
       <p data-text="author"></p>
       <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
@@ -96,7 +279,22 @@ const messages = {
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
-    "clear": "Clear"
+    "clear": "Clear",
+    "message": "Type a message",
+    "show": "Full screen",
+    "speed": "Speed",
+    "size": "Text size",
+    "color": "Color",
+    "direction": "Direction",
+    "left": "Left",
+    "still": "Still",
+    "right": "Right",
+    "preview": "Preview",
+    "pause": "Pause",
+    "exit": "Tap to exit",
+    "led": "LED dots",
+    "colors": "White|Yellow|Red|Pink|Green|Blue",
+    "guide": "Type a message and press Full screen. Tap anywhere or press Esc to return. Choose Still to fit the entire line. Toggle LED for solid letters. Keep the page visible. Your device may still lock or show browser controls."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -108,7 +306,22 @@ const messages = {
     "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
     "download": "下載離線版 HTML",
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "clear": "清除"
+    "clear": "清除",
+    "message": "輸入想說的話",
+    "show": "全螢幕播放",
+    "speed": "速度",
+    "size": "字級",
+    "color": "顏色",
+    "direction": "方向",
+    "left": "向左",
+    "still": "靜止",
+    "right": "向右",
+    "preview": "預覽播放",
+    "pause": "暫停",
+    "exit": "輕點畫面即可返回",
+    "led": "LED 點陣",
+    "colors": "白色|黃色|紅色|粉紅色|綠色|藍色",
+    "guide": "輸入文字後按「全螢幕播放」，輕點畫面或按 Esc 返回。選「靜止」會縮小文字，讓整句入鏡。點 LED 可切換實心字。展示時請保持頁面在前景。裝置仍可能鎖定，部分瀏覽器會保留工具列。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -120,7 +333,22 @@ const messages = {
     "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
     "download": "下载离线版 HTML",
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "clear": "清除"
+    "clear": "清除",
+    "message": "输入想说的话",
+    "show": "全屏播放",
+    "speed": "速度",
+    "size": "字号",
+    "color": "颜色",
+    "direction": "方向",
+    "left": "向左",
+    "still": "静止",
+    "right": "向右",
+    "preview": "播放预览",
+    "pause": "暂停",
+    "exit": "轻触屏幕返回",
+    "led": "LED 点阵",
+    "colors": "白色|黄色|红色|粉色|绿色|蓝色",
+    "guide": "输入文字后按“全屏播放”，轻触屏幕或按 Esc 返回。选“静止”可缩小文字，显示整句。点 LED 切换实心字。请保持页面在前台。设备仍可能锁屏，部分浏览器会保留工具栏。"
   },
   "ja": {
     "name": "日本語",
@@ -132,7 +360,22 @@ const messages = {
     "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
     "download": "オフライン版 HTML を保存",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "clear": "クリア"
+    "clear": "クリア",
+    "message": "メッセージを入力",
+    "show": "全画面表示",
+    "speed": "速度",
+    "size": "文字サイズ",
+    "color": "色",
+    "direction": "方向",
+    "left": "左へ",
+    "still": "静止",
+    "right": "右へ",
+    "preview": "プレビュー",
+    "pause": "一時停止",
+    "exit": "タップで戻る",
+    "led": "LED ドット",
+    "colors": "白|黄|赤|ピンク|緑|青",
+    "guide": "文字を入力し「全画面表示」を押します。タップまたは Esc で戻ります。「静止」で全文を一行に収め、LED で通常の文字に切り替えられます。ページを開いたままにしてください。画面がロックされたりツールバーが残ったりする場合があります。"
   },
   "ko": {
     "name": "한국어",
@@ -144,7 +387,22 @@ const messages = {
     "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
     "download": "오프라인 HTML 다운로드",
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "clear": "초기화"
+    "clear": "초기화",
+    "message": "메시지를 입력하세요",
+    "show": "전체 화면",
+    "speed": "속도",
+    "size": "글자 크기",
+    "color": "색상",
+    "direction": "방향",
+    "left": "왼쪽",
+    "still": "고정",
+    "right": "오른쪽",
+    "preview": "미리 보기",
+    "pause": "일시 정지",
+    "exit": "화면을 눌러 돌아가기",
+    "led": "LED 도트",
+    "colors": "흰색|노란색|빨간색|분홍색|녹색|파란색",
+    "guide": "메시지를 입력하고 전체 화면을 누르세요. 화면을 누르거나 Esc 키로 돌아갑니다. 고정을 선택하면 한 줄에 맞춰집니다. LED를 누르면 일반 글자로 전환됩니다. 페이지를 계속 표시하세요. 화면이 잠기거나 도구 모음이 남을 수 있습니다."
   },
   "es": {
     "name": "Español",
@@ -156,7 +414,22 @@ const messages = {
     "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
     "download": "Descargar HTML sin conexión",
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "clear": "Borrar"
+    "clear": "Borrar",
+    "message": "Escribe un mensaje",
+    "show": "Pantalla completa",
+    "speed": "Velocidad",
+    "size": "Tamaño",
+    "color": "Color",
+    "direction": "Dirección",
+    "left": "Izquierda",
+    "still": "Fijo",
+    "right": "Derecha",
+    "preview": "Vista previa",
+    "pause": "Pausa",
+    "exit": "Toca para volver",
+    "led": "Puntos LED",
+    "colors": "Blanco|Amarillo|Rojo|Rosa|Verde|Azul",
+    "guide": "Escribe y pulsa Pantalla completa. Toca la pantalla o pulsa Esc para volver. Fijo ajusta el texto a una línea. Desactiva LED para ver letras sólidas. Mantén la página visible. La pantalla podría bloquearse o mostrar la barra del navegador."
   },
   "pt": {
     "name": "Português",
@@ -168,7 +441,22 @@ const messages = {
     "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
     "download": "Baixar HTML para uso offline",
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "clear": "Limpar"
+    "clear": "Limpar",
+    "message": "Digite uma mensagem",
+    "show": "Tela cheia",
+    "speed": "Velocidade",
+    "size": "Tamanho",
+    "color": "Cor",
+    "direction": "Direção",
+    "left": "Esquerda",
+    "still": "Fixo",
+    "right": "Direita",
+    "preview": "Prévia",
+    "pause": "Pausar",
+    "exit": "Toque para voltar",
+    "led": "Pontos LED",
+    "colors": "Branco|Amarelo|Vermelho|Rosa|Verde|Azul",
+    "guide": "Digite e toque em Tela cheia. Toque na tela ou pressione Esc para voltar. Fixo ajusta tudo em uma linha. Desative LED para letras sólidas. Mantenha a página visível. A tela pode bloquear ou exibir a barra do navegador."
   },
   "fr": {
     "name": "Français",
@@ -180,7 +468,22 @@ const messages = {
     "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
     "download": "Télécharger le fichier HTML hors ligne",
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "clear": "Effacer"
+    "clear": "Effacer",
+    "message": "Votre message",
+    "show": "Plein écran",
+    "speed": "Vitesse",
+    "size": "Taille",
+    "color": "Couleur",
+    "direction": "Direction",
+    "left": "Gauche",
+    "still": "Fixe",
+    "right": "Droite",
+    "preview": "Aperçu",
+    "pause": "Pause",
+    "exit": "Touchez pour revenir",
+    "led": "Points LED",
+    "colors": "Blanc|Jaune|Rouge|Rose|Vert|Bleu",
+    "guide": "Écrivez puis touchez Plein écran. Touchez l’écran ou appuyez sur Échap pour revenir. Fixe ajuste le texte sur une ligne. Désactivez LED pour des lettres pleines. Gardez la page visible. L’écran peut se verrouiller ou afficher la barre du navigateur."
   },
   "de": {
     "name": "Deutsch",
@@ -192,7 +495,22 @@ const messages = {
     "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
     "download": "HTML für die Offline-Nutzung laden",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "clear": "Löschen"
+    "clear": "Löschen",
+    "message": "Text eingeben",
+    "show": "Vollbild",
+    "speed": "Tempo",
+    "size": "Schriftgröße",
+    "color": "Farbe",
+    "direction": "Richtung",
+    "left": "Links",
+    "still": "Statisch",
+    "right": "Rechts",
+    "preview": "Vorschau",
+    "pause": "Pause",
+    "exit": "Tippen zum Beenden",
+    "led": "LED-Punkte",
+    "colors": "Weiß|Gelb|Rot|Rosa|Grün|Blau",
+    "guide": "Text eingeben und Vollbild wählen. Zum Zurückkehren tippen oder Esc drücken. Statisch passt den Text in eine Zeile ein. LED für normale Buchstaben ausschalten. Die Seite sichtbar lassen. Die Bildschirmsperre kann sich aktivieren und die Browserleiste sichtbar bleiben."
   },
   "it": {
     "name": "Italiano",
@@ -204,7 +522,22 @@ const messages = {
     "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
     "download": "Scarica HTML per l’uso offline",
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "clear": "Azzera"
+    "clear": "Azzera",
+    "message": "Scrivi un messaggio",
+    "show": "Schermo intero",
+    "speed": "Velocità",
+    "size": "Dimensione",
+    "color": "Colore",
+    "direction": "Direzione",
+    "left": "Sinistra",
+    "still": "Fisso",
+    "right": "Destra",
+    "preview": "Anteprima",
+    "pause": "Pausa",
+    "exit": "Tocca per tornare",
+    "led": "Punti LED",
+    "colors": "Bianco|Giallo|Rosso|Rosa|Verde|Blu",
+    "guide": "Scrivi e premi Schermo intero. Tocca lo schermo o premi Esc per tornare. Fisso adatta il testo a una riga. Disattiva LED per lettere piene. Tieni la pagina visibile. Lo schermo può bloccarsi o mostrare la barra del browser."
   },
   "ru": {
     "name": "Русский",
@@ -216,7 +549,22 @@ const messages = {
     "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
     "download": "Скачать HTML для работы офлайн",
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "clear": "Сброс"
+    "clear": "Сброс",
+    "message": "Введите текст",
+    "show": "На весь экран",
+    "speed": "Скорость",
+    "size": "Размер",
+    "color": "Цвет",
+    "direction": "Направление",
+    "left": "Влево",
+    "still": "Стоп",
+    "right": "Вправо",
+    "preview": "Просмотр",
+    "pause": "Пауза",
+    "exit": "Коснитесь для выхода",
+    "led": "Точки LED",
+    "colors": "Белый|Жёлтый|Красный|Розовый|Зелёный|Синий",
+    "guide": "Введите текст и нажмите «На весь экран». Для возврата коснитесь экрана или нажмите Esc. «Стоп» уместит текст в одну строку. Отключите LED для сплошных букв. Не сворачивайте страницу. Возможна блокировка экрана или показ панели браузера."
   },
   "tr": {
     "name": "Türkçe",
@@ -228,7 +576,22 @@ const messages = {
     "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
     "download": "Çevrimdışı HTML dosyasını indir",
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "clear": "Sıfırla"
+    "clear": "Sıfırla",
+    "message": "Mesaj yazın",
+    "show": "Tam ekran",
+    "speed": "Hız",
+    "size": "Boyut",
+    "color": "Renk",
+    "direction": "Yön",
+    "left": "Sola",
+    "still": "Sabit",
+    "right": "Sağa",
+    "preview": "Önizleme",
+    "pause": "Duraklat",
+    "exit": "Dönmek için dokunun",
+    "led": "LED noktalar",
+    "colors": "Beyaz|Sarı|Kırmızı|Pembe|Yeşil|Mavi",
+    "guide": "Mesajı yazıp Tam ekran’a basın. Dönmek için ekrana dokunun veya Esc’ye basın. Sabit, yazıyı tek satıra sığdırır. Düz harfler için LED’i kapatın. Sayfayı görünür tutun. Ekran kilitlenebilir veya tarayıcı çubuğu görünebilir."
   },
   "ar": {
     "name": "العربية",
@@ -240,7 +603,22 @@ const messages = {
     "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
     "download": "تنزيل ملف HTML للعمل دون اتصال",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "clear": "مسح"
+    "clear": "مسح",
+    "message": "اكتب رسالة",
+    "show": "ملء الشاشة",
+    "speed": "السرعة",
+    "size": "حجم الخط",
+    "color": "اللون",
+    "direction": "الاتجاه",
+    "left": "يسار",
+    "still": "ثابت",
+    "right": "يمين",
+    "preview": "معاينة",
+    "pause": "إيقاف مؤقت",
+    "exit": "المس للعودة",
+    "led": "نقاط LED",
+    "colors": "أبيض|أصفر|أحمر|وردي|أخضر|أزرق",
+    "guide": "اكتب رسالة واضغط على ملء الشاشة. المس الشاشة أو اضغط على Esc للعودة. اختر ثابت لعرض النص في سطر واحد. أوقف LED لعرض حروف متصلة بلا نقاط. أبقِ الصفحة ظاهرة. قد تُقفل الشاشة أو يظهر شريط المتصفح."
   },
   "hi": {
     "name": "हिन्दी",
@@ -252,7 +630,22 @@ const messages = {
     "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
     "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "clear": "रीसेट"
+    "clear": "रीसेट",
+    "message": "संदेश लिखें",
+    "show": "पूरी स्क्रीन",
+    "speed": "गति",
+    "size": "आकार",
+    "color": "रंग",
+    "direction": "दिशा",
+    "left": "बाएँ",
+    "still": "स्थिर",
+    "right": "दाएँ",
+    "preview": "पूर्वावलोकन",
+    "pause": "रोकें",
+    "exit": "लौटने के लिए टैप करें",
+    "led": "LED बिंदु",
+    "colors": "सफ़ेद|पीला|लाल|गुलाबी|हरा|नीला",
+    "guide": "संदेश लिखकर पूरी स्क्रीन दबाएँ। लौटने के लिए स्क्रीन पर टैप करें या Esc दबाएँ। स्थिर से पूरा संदेश एक पंक्ति में दिखता है। सामान्य अक्षरों के लिए LED बंद करें। पेज खुला रखें। स्क्रीन लॉक हो सकती है या ब्राउज़र की पट्टी दिख सकती है।"
   },
   "bn": {
     "name": "বাংলা",
@@ -264,7 +657,22 @@ const messages = {
     "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
     "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "clear": "মুছুন"
+    "clear": "মুছুন",
+    "message": "বার্তা লিখুন",
+    "show": "পূর্ণ পর্দা",
+    "speed": "গতি",
+    "size": "আকার",
+    "color": "রং",
+    "direction": "দিক",
+    "left": "বামে",
+    "still": "স্থির",
+    "right": "ডানে",
+    "preview": "প্রিভিউ",
+    "pause": "বিরতি",
+    "exit": "ফিরতে ট্যাপ করুন",
+    "led": "LED বিন্দু",
+    "colors": "সাদা|হলুদ|লাল|গোলাপি|সবুজ|নীল",
+    "guide": "বার্তা লিখে পূর্ণ পর্দা চাপুন। ফিরতে পর্দায় ট্যাপ করুন বা Esc চাপুন। স্থির বেছে নিলে পুরো বার্তা এক লাইনে দেখা যায়। সাধারণ অক্ষরের জন্য LED বন্ধ করুন। পৃষ্ঠাটি খোলা রাখুন। পর্দা লক হতে পারে বা ব্রাউজারের বার দেখা যেতে পারে।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -276,7 +684,22 @@ const messages = {
     "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
     "download": "Unduh HTML untuk penggunaan offline",
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "clear": "Hapus"
+    "clear": "Hapus",
+    "message": "Tulis pesan",
+    "show": "Layar penuh",
+    "speed": "Kecepatan",
+    "size": "Ukuran",
+    "color": "Warna",
+    "direction": "Arah",
+    "left": "Kiri",
+    "still": "Diam",
+    "right": "Kanan",
+    "preview": "Pratinjau",
+    "pause": "Jeda",
+    "exit": "Ketuk untuk kembali",
+    "led": "Titik LED",
+    "colors": "Putih|Kuning|Merah|Merah muda|Hijau|Biru",
+    "guide": "Tulis pesan lalu tekan Layar penuh. Ketuk layar atau tekan Esc untuk kembali. Pilih Diam agar teks muat dalam satu baris. Matikan LED untuk huruf biasa. Biarkan halaman terlihat. Layar bisa terkunci atau bilah peramban tetap terlihat."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -288,7 +711,22 @@ const messages = {
     "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
     "download": "Tải tệp HTML dùng ngoại tuyến",
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "clear": "Xóa"
+    "clear": "Xóa",
+    "message": "Nhập tin nhắn",
+    "show": "Toàn màn hình",
+    "speed": "Tốc độ",
+    "size": "Cỡ chữ",
+    "color": "Màu",
+    "direction": "Hướng",
+    "left": "Trái",
+    "still": "Đứng yên",
+    "right": "Phải",
+    "preview": "Xem trước",
+    "pause": "Tạm dừng",
+    "exit": "Chạm để quay lại",
+    "led": "Chấm LED",
+    "colors": "Trắng|Vàng|Đỏ|Hồng|Xanh lá|Xanh dương",
+    "guide": "Nhập tin rồi nhấn Toàn màn hình. Chạm vào màn hình hoặc nhấn Esc để quay lại. Chọn Đứng yên để vừa một dòng. Tắt LED để dùng chữ thường nét liền. Giữ trang hiển thị. Màn hình vẫn có thể bị khóa hoặc hiện thanh trình duyệt."
   },
   "th": {
     "name": "ไทย",
@@ -300,7 +738,22 @@ const messages = {
     "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
     "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "clear": "ล้าง"
+    "clear": "ล้าง",
+    "message": "พิมพ์ข้อความ",
+    "show": "เต็มหน้าจอ",
+    "speed": "ความเร็ว",
+    "size": "ขนาด",
+    "color": "สี",
+    "direction": "ทิศทาง",
+    "left": "ซ้าย",
+    "still": "นิ่ง",
+    "right": "ขวา",
+    "preview": "ดูตัวอย่าง",
+    "pause": "หยุดชั่วคราว",
+    "exit": "แตะเพื่อกลับ",
+    "led": "จุด LED",
+    "colors": "ขาว|เหลือง|แดง|ชมพู|เขียว|น้ำเงิน",
+    "guide": "พิมพ์ข้อความแล้วกดเต็มหน้าจอ แตะหน้าจอหรือกด Esc เพื่อกลับ เลือกนิ่งเพื่อให้ข้อความพอดีหนึ่งบรรทัด ปิด LED เพื่อแสดงตัวอักษรปกติ เปิดหน้านี้ค้างไว้ หน้าจออาจล็อกหรือยังแสดงแถบเบราว์เซอร์"
   }
 };
 
@@ -325,25 +778,287 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Distances are in CSS pixels. Speed scales with the type so larger screens
+// keep roughly the same reading pace. A short sign rests in the center first.
+function layout(width, height, units, percent, still, presenting) {
+  const available = presenting ? height : Math.max(72, height - 96);
+  // Fit a short phrase at the default setting. Keep longer previews legible
+  // by showing the leading part rather than shrinking the whole line.
+  const preview = width * 1.18 / Math.max(3, Math.min(units, 8));
+  const limit = Math.min(available / 1.22, presenting ? width * .62 : preview);
+  const font = Math.min(limit * percent / 100, still ? width * .93 / units : Infinity);
+  const length = units * font;
+  const gap = Math.min(width * .55, Math.max(font * 1.2, width * .24));
+  return {font, length, repeat:Math.max(width, length + gap)};
+}
+
+function startPosition(width, length, direction) {
+  if (direction === 'still' || length <= width * .94) return (width - length) / 2;
+  return direction === 'left' ? width * .06 : width * .94 - length;
+}
+
+function advance(x, distance, direction, width, length, repeat) {
+  if (direction === 'still') return x;
+  x += direction === 'left' ? -distance : distance;
+  if (x < -length) x += repeat;
+  if (x > width) x -= repeat;
+  return x;
+}
+
+function createSign(canvas) {
+  const ctx = canvas.getContext('2d');
+  const sample = document.createElement('canvas');
+  const pen = sample.getContext('2d', {willReadFrequently:true});
+  const type = size => 'bold ' + size + 'px Arial, system-ui, sans-serif';
+  let state, width, height, font, length, repeat, offset, last, frame, baseline;
+  let sprite;
+
+  // Rasterize the message only when its content or appearance changes.
+  // The small mask keeps long text within mobile canvas size limits.
+  function dots() {
+    const dense = /[\u3000-\u9fff\uac00-\ud7af]/u.test(state.text);
+    const rows = Math.min(dense ? 44 : 32, Math.floor(font / 1.85));
+    if (rows < 12) return;
+    const cols = Math.ceil(length / font * rows) + 4;
+    if (cols > 16000) return;
+    sample.width = cols;
+    sample.height = rows * 2;
+    pen.font = type(rows);
+    pen.textAlign = 'center';
+    pen.direction = state.rtl ? 'rtl' : 'ltr';
+    pen.fillText(state.text, cols / 2, rows + baseline * rows / font, cols - 3);
+    const pixels = pen.getImageData(0, 0, cols, rows * 2).data;
+    // Store lit positions, not a screen-sized copy of the whole message.
+    const pitch = font / rows;
+    const lights = [];
+    for (let x=0; x<cols; x++) {
+      const column = [];
+      for (let y=0; y<rows*2; y++) {
+        if (pixels[(y * cols + x) * 4 + 3] > 95) column.push((y + .5 - rows) * pitch);
+      }
+      lights.push(column);
+    }
+    return {lights, pitch};
+  }
+
+  function paint(x) {
+    const mid = x + length / 2;
+    if (!sprite) {
+      ctx.fillText(state.text, mid, height / 2 + baseline, length);
+      return;
+    }
+    const {lights, pitch} = sprite;
+    const origin = mid - (lights.length - 1) * pitch / 2;
+    ctx.beginPath();
+    for (let i=Math.max(0,Math.floor(-origin/pitch)); i<lights.length; i++) {
+      const px = origin + i * pitch;
+      if (px > width + pitch) break;
+      for (const dy of lights[i]) {
+        ctx.moveTo(px + pitch * .424, height / 2 + dy);
+        ctx.arc(px, height / 2 + dy, pitch * .424, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    if (!state.text) return;
+    paint(offset);
+    if (offset + repeat < width) paint(offset + repeat);
+    if (offset - repeat + length > 0) paint(offset - repeat);
+  }
+
+  function tick(time) {
+    const seconds = last ? Math.min(100, time - last) / 1000 : 0;
+    last = time;
+    const distance = font * 1.45 * state.speed * seconds;
+    offset = advance(offset, distance, state.direction, width, length, repeat);
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function play(running, speed) {
+    cancelAnimationFrame(frame);
+    last = 0;
+    state.speed = speed;
+    if (running && state.text && state.direction !== 'still' && !document.hidden)
+      frame = requestAnimationFrame(tick);
+  }
+
+  function render(options) {
+    state = options;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const scale = Math.min(devicePixelRatio || 1, 3, 4096/width, 4096/height);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.scale(scale, scale);
+    ctx.font = type(100);
+    ctx.direction = state.rtl ? 'rtl' : 'ltr';
+    ctx.textAlign = 'center';
+    const m = ctx.measureText(state.text || 'A');
+    const units = Math.max(.1, m.width / 100);
+    const still = state.direction === 'still';
+    ({font, length, repeat} = layout(width, height, units, state.size, still, state.presenting));
+    baseline = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) * font / 200;
+    offset = startPosition(width, length, state.direction);
+    ctx.font = type(font);
+    ctx.fillStyle = state.color;
+    sprite = state.led && state.text && dots();
+    const pitch = sprite ? sprite.pitch : 0;
+    canvas.style.setProperty('--pitch', pitch + 'px');
+    canvas.classList.toggle('matrix', !!pitch);
+    draw();
+    play(state.running, state.speed);
+  }
+
+  return {render,play};
+}
+
+if (typeof module !== 'undefined') module.exports = {layout,startPosition,advance};
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
 const storageKey = 'webScrollingText.language';
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const message = el('message');
+const speed = el('speed');
+const size = el('size');
+const board = el('board');
+const sign = createSign(el('screen'));
+const palette = ['#ffffff','#ffca36','#ff635e','#ff87c4','#66db93','#65baff'];
+const directions = ['left','still','right'];
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+let t, color = 1, direction = 'left', led = true, running = false, presenting = false;
+let wakeLock;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function controls() {
+  const still = direction === 'still';
+  const empty = !message.value.trim();
+  speed.disabled = still;
+  speed.parentElement.classList.toggle('muted', still);
+  el('rate').textContent = Number(speed.value) / 100 + '×';
+  el('percent').textContent = size.value + '%';
+  for (const slider of [speed,size]) {
+    const fill = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+    slider.style.setProperty('--fill', fill + '%');
+    slider.setAttribute('aria-valuetext', slider.previousElementSibling.textContent);
+  }
+  for (const id of directions) el(id).setAttribute('aria-pressed', id === direction);
+  [...el('colors').children].forEach((button,i) => button.setAttribute('aria-pressed', i === color));
+  el('led').setAttribute('aria-pressed', led);
+  el('preview').setAttribute('aria-pressed', running);
+  el('preview').setAttribute('aria-label', running ? t.pause : t.preview);
+  el('preview').disabled = still || empty;
+  el('clear').disabled = !message.value;
+  el('show').disabled = empty;
+  el('screen').setAttribute('aria-label', message.value || t.message);
+}
+
+function animate() {
+  sign.play((presenting || running) && !dialog.open, speed.value / 100);
+}
+
+function render() {
+  controls();
+  sign.render({
+    text:message.value.trim(), rtl:getComputedStyle(message).direction === 'rtl',
+    direction, color:palette[color], led, size:Number(size.value), speed:speed.value / 100,
+    presenting, running:(presenting || running) && !dialog.open
+  });
+}
+
+palette.forEach((ink,i) => {
+  const button = document.createElement('button');
+  button.style.setProperty('--ink', ink);
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+  button.onclick = () => { color = i; render(); };
+  el('colors').append(button);
+});
+for (const id of directions) el(id).onclick = () => {
+  direction = id;
+  running = id !== 'still' && !!message.value.trim();
+  render();
+};
+el('led').onclick = () => { led = !led; render(); };
+el('preview').onclick = () => { running = !running; controls(); animate(); };
+speed.oninput = () => { controls(); animate(); };
+size.oninput = render;
+// Select the example once so the first keystroke replaces it.
+message.addEventListener('focus', () => {
+  if (message.value === message.defaultValue) message.select();
+}, {once:true});
+message.oninput = () => { running = false; render(); };
+el('clear').onclick = () => { message.value = ''; message.oninput(); message.focus(); };
+message.onkeydown = event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    el('show').click();
+  }
+};
+
+async function keepAwake() {
+  if (!presenting || document.hidden || !navigator.wakeLock || wakeLock) return;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!presenting || wakeLock) return void lock.release();
+    wakeLock = lock;
+    lock.onrelease = () => { if (wakeLock === lock) wakeLock = null; };
+  } catch { /* The display still works if the system denies a wake lock. */ }
+}
+
+function present(on) {
+  if (presenting === on) return;
+  presenting = on;
+  document.body.classList.toggle('present', on);
+  for (const child of document.querySelectorAll('main > :not(#board)')) child.inert = on;
+  if (on) {
+    el('exit').focus({preventScroll:true});
+    // The fixed board also works in browsers without native fullscreen.
+    board.requestFullscreen?.().catch(() => {});
+    keepAwake();
+  } else {
+    if (document.fullscreenElement === board) document.exitFullscreen().catch(() => {});
+    wakeLock?.release();
+    wakeLock = null;
+    el('show').focus({preventScroll:true});
+  }
+  render();
+}
+el('show').onclick = () => present(true);
+el('exit').onclick = () => present(false);
+document.addEventListener('keydown', event => {
+  if (presenting && event.key === 'Escape') present(false);
+});
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement !== board) present(false);
+  else if (!presenting) document.exitFullscreen().catch(() => {});
+});
+document.addEventListener('visibilitychange', () => { animate(); keepAwake(); });
+new ResizeObserver(render).observe(el('screen'));
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
+  t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  for (const id of ['language','help','close','message','clear','left','right','exit','led'])
+    el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  message.placeholder = t.message;
+  const names = t.colors.split('|');
+  [...el('colors').children].forEach((button,i) => button.setAttribute('aria-label', names[i]));
+  render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -359,15 +1074,9 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+el('help').onclick = () => { dialog.showModal(); animate(); };
+dialog.onclose = animate;
 translate();
-
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
 </script>
 </body>
 </html>

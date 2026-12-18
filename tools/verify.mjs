@@ -55,3 +55,48 @@ test('cache and home screen assets are local', () => {
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
+
+const {layout, startPosition, advance} = createRequire(import.meta.url)('../sign.js');
+
+test('default preview fits a greeting and still mode fits the entire line', () => {
+  for (const [w,h] of [[294,155],[359,370],[844,390],[1024,370],[768,1024]]) {
+    const sample = layout(w,h,7.4,75,false,false);
+    assert.ok(sample.length <= w * .9);
+    for (const units of [.3,4,30,300]) {
+      const {font,length} = layout(w,h,units,100,true,true);
+      assert.ok(font > 0 && font <= h && length <= w * .94);
+      const start = startPosition(w, length, 'still');
+      assert.equal(start * 2 + length, w);
+      assert.equal(advance(start, 40, 'still', w, length, w),start);
+    }
+  }
+});
+
+test('scrolling starts with the leading edge visible and loops in both directions', () => {
+  for (const units of [1,5,300]) {
+    const w = 400;
+    const {length,repeat} = layout(w,800,units,75,false,true);
+    assert.ok(repeat >= w && repeat > length);
+    const left = startPosition(w, length, 'left');
+    const right = startPosition(w, length, 'right');
+    assert.ok(left > 0 && right + length < w);
+    assert.equal(advance(left, 3, 'left', w, length, repeat), left - 3);
+    assert.equal(advance(right, 3, 'right', w, length, repeat), right + 3);
+    assert.equal(advance(-length, 2, 'left', w, length, repeat), -length - 2 + repeat);
+    assert.equal(advance(w, 2, 'right', w, length, repeat), w + 2 - repeat);
+  }
+});
+
+test('language controls and color names cover the whole interface', () => {
+  const labels = ['message','clear','left','right','exit','led','preview','pause','guide'];
+  for (const [lang,t] of Object.entries(messages)) {
+    for (const label of labels) assert.ok(t[label]?.trim(), lang + ' ' + label);
+    const names = t.colors.split('|');
+    assert.equal(new Set(names).size, 6, lang);
+    assert.ok(names.every(name => name.trim()),lang);
+  }
+  assert.equal(detectLanguage(['nl','zh-TW']),'en');
+  assert.equal(detectLanguage(['pt-BR','es-419']),'pt');
+  assert.equal(detectLanguage(['zh-MO']),'zh-TW');
+  assert.equal(detectLanguage(['zh-SG']),'zh-CN');
+});
