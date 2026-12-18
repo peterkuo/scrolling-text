@@ -7,8 +7,10 @@
 | 本機 webapp-kit 共用程式、翻譯與工具 | TaiOne，MIT | 本案更換示範功能並擴充工具與語言，商用及再散布保留著作權和授權聲明 | LICENSE、離線檔，2026-12-18 |
 | 本案程式、文件、18 語系新增文字、內嵌 SVG、雙箭頭圖示與 PNG 產生程式 | TaiOne，MIT | 自製，保留相同聲明 | LICENSE、離線檔，2026-12-18 |
 | 裝置內建字型、符號和表情 | 各平台與權利人 | 只呼叫系統字型顯示使用者文字，未包入字型檔或圖庫 | style.css、sign.js，2026-12-18 |
+| [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) | Kazuhiko Arase，MIT | 使用 npm 套件內的 dist/qrcode.js，正規化空白並加註出處。QR Code 為 DENSO WAVE 註冊商標 | qr.js、THIRD_PARTY.txt、離線檔，2026-12-18 |
+| [jsQR 1.4.0](https://github.com/cozmo/jsQR) | Cosmo Wolfe 等貢獻者，Apache-2.0 | 使用 npm 套件內的 dist/jsQR.js，正規化空白並加修改註記，保留署名與全文。套件未附獨立 NOTICE | scan.js、THIRD_PARTY.txt、離線檔，2026-12-18 |
 
-執行時無外部套件、字型服務、統計或第三方素材下載。開發環境的 Edge、Playwright 和 Node.js 未隨網站或單檔散布。訊息留在頁面記憶體中，下載使用靜態建置檔。語言選擇存於本機。
+執行時使用隨附的編解碼程式，不向第三方下載資源。相機只在使用者操作加入或掃回覆碼後啟用，影像在本機解碼。邀請網址片段含可讀取的文字與設定，載入後嘗試清除，外部掃碼器、剪貼簿或瀏覽紀錄可能留存。即時配對碼含網路資訊，WebRTC 直接向配對裝置傳送訊息及尺寸，未設定 STUN、TURN、外部信令或分析服務。只向信任的人分享。開發環境的 Edge、Playwright 和 Node.js 未隨網站或單檔散布。訊息留在頁面記憶體中，下載使用靜態建置檔。語言選擇存於本機。
 
 ## 首次發布查核
 

@@ -26,7 +26,8 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.ok(html.includes('Apache License'));
+  assert.doesNotMatch(html.replace(/<script>[\s\S]*?<\/script>/g,''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
@@ -147,4 +148,50 @@ test('border bulbs travel clockwise inside the bounds and outside the lettering'
       assert.ok(edge > radius && edge + radius < margin);
     }
   }
+});
+
+const {encodeWall,decodeWall,validWall,panelView}=createRequire(import.meta.url)('../wall.js');
+const sampleWall={
+  text:'一起加油！🏀', color:2, size:100, speed:75, direction:'left', led:true,
+  blink:true, border:false, rtl:false, epoch:1760000000000, units:6, ink:.94,
+  panels:[[135,63],[160,75],[145,68]], gap:6, host:0
+};
+
+test('wall links preserve multilingual text, settings and epoch without query parameters',()=>{
+  const data=encodeWall(sampleWall);
+  assert.match(data,/^[A-Za-z0-9_-]+$/);
+  const state=decodeWall(data);
+  assert.ok(validWall(state));
+  assert.deepEqual(state,sampleWall);
+  assert.throws(()=>decodeWall('not a room'));
+});
+
+test('untrusted invites cannot set invalid geometry, glyph metrics or display options',()=>{
+  for (const patch of [{panels:[]},{panels:[[1,0],[135,63]]},{panels:Array(6).fill([135,63])},
+    {panels:[[160,75],null]},{host:3},{text:' '},{text:'字'.repeat(301)},{gap:-1},{ink:0},
+    {blink:1},{units:Infinity},{color:8},{size:'50'},{speed:0},{epoch:NaN},{direction:'up'}]) {
+    assert.equal(validWall({...sampleWall,...patch}),false);
+  }
+});
+
+test('unequal panels use one timeline, a shared height and physical gaps',()=>{
+  const panels=sampleWall.panels.map((_,i)=>panelView(sampleWall,i,()=>2233));
+  assert.deepEqual(panels.map(p=>p.x),[0,1410,3070]);
+  for(const p of panels) {
+    assert.equal(p.time(),2233);
+    assert.equal(p.height,630);
+    assert.equal(p.width,4520);
+  }
+  assert.equal(panels[2].x+panels[2].panelWidth,4520);
+  assert.equal(panels[1].panelHeight,750);
+});
+
+test('offline code generator and scanner are included with both license notices',()=>{
+  const html=read('offline.html');
+  assert.ok(html.includes(read('THIRD_PARTY.txt').trimEnd().replaceAll('&','&amp;').replaceAll('<','&lt;')));
+  for (const script of ['qr','scan','link','wall','panels']) assert.ok(html.includes(read(script+'.js')));
+  const qr=createRequire(import.meta.url)('../qr.js')(0,'M');
+  qr.addData('https://peterkuo.github.io/webScrollingText/#wall='+encodeWall({...sampleWall,text:'臺'.repeat(300)}),'Byte');
+  qr.make();
+  assert.ok(qr.getModuleCount()<=177);
 });

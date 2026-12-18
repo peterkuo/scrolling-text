@@ -46,7 +46,7 @@ function controls() {
 }
 
 function animate() {
-  sign.play((presenting || running) && !dialog.open, speed.value / 100);
+  sign.play((presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden, speed.value / 100);
 }
 
 function render() {
@@ -54,7 +54,7 @@ function render() {
   sign.render({
     text:message.value.trim(), rtl:getComputedStyle(message).direction === 'rtl',
     direction, color:palette[color], led, blink, border, size:Number(size.value), speed:speed.value / 100,
-    presenting, running:(presenting || running) && !dialog.open
+    presenting, running:(presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden
   });
 }
 
@@ -97,10 +97,10 @@ message.onkeydown = event => {
 };
 
 async function keepAwake() {
-  if (!presenting || document.hidden || !navigator.wakeLock || wakeLock) return;
+  if ((!presenting && el("projection").hidden) || document.hidden || !navigator.wakeLock || wakeLock) return;
   try {
     const lock = await navigator.wakeLock.request('screen');
-    if (!presenting || wakeLock) return void lock.release();
+    if ((!presenting && el("projection").hidden) || wakeLock) return void lock.release();
     wakeLock = lock;
     lock.onrelease = () => { if (wakeLock === lock) wakeLock = null; };
   } catch { /* The display still works if the system denies a wake lock. */ }
@@ -143,8 +143,8 @@ function translate() {
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close','message','clear','left','right','exit','led'])
-    el(id).setAttribute('aria-label',t[id]);
+  for (const id of ['language','help','close','message','clear','left','right','exit','led','wallOpen','wallClose','projectionExit','wallText'])
+    el(id).setAttribute('aria-label',t[({wallOpen:"wall",wallClose:"close",projectionExit:"exit",wallText:"message"})[id] || id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   message.placeholder = t.message;
   for (const id of ['blink','border']) {

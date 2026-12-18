@@ -14,7 +14,7 @@ export function offlineHTML() {
       if (/<\/script/i.test(code)) throw Error('Unsafe inline script in ' + file);
       return '<script>\n' + code + '</script>';
     });
-  const notice = read('LICENSE').trimEnd().replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+  const notice = (read('LICENSE').trimEnd()+'\n\n'+read('THIRD_PARTY.txt').trimEnd()).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   return source
     .replace(/<!-- web:head -->[\s\S]*?<!-- \/web:head -->/, () =>
       '<meta name="robots" content="noindex">\n  <style>\n' + read('style.css') + '</style>')

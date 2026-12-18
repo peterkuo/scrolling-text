@@ -175,3 +175,62 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   #colors button::before { width:16px; height:16px }
   .setting { font-size:.84rem }
 }
+
+[hidden] { display:none!important }
+#wallOpen { gap:6px; padding-inline:9px; font-weight:650; font-size:.91rem }
+@media(max-width:550px) {
+  #wallOpen span { display:none }
+  #wallOpen { padding:0 }
+}
+@media(max-width:387px) {
+  .mark { display:none }
+  header strong { font-size:.92rem }
+}
+@media(max-width:340px) {
+  header strong { font-size:.8rem }
+  #version { font-size:.62rem; margin-inline-start:3px }
+}
+#wall { width:min(94vw,32rem); padding-inline:clamp(12px,4vw,24px); max-height:92dvh }
+#wall form { z-index:1 }
+#wall p { margin:.65rem 0; font-size:.94rem; color:#59594e }
+#wall p:empty { display:none }
+#wall #problem { color:#ad3311 }
+#wall section button, #calibrator button { background:#eeede7; padding:7px 13px; font-weight:640; flex:1; line-height:1.25 }
+#wall .primary, #calibrator .primary { background:var(--accent); color:#191912 }
+#wall section button:active { filter:brightness(.85) }
+#wall :is(#measure,#pairStart,#back,#scanBack,#leave) { width:100%; margin-top:10px }
+#wall input { font:inherit; width:0; min-width:0; flex:2; padding:9px; background:white; color:inherit; border:1px solid #cccac1; border-radius:10px; cursor:text; min-height:44px }
+#wall input[type=number] { flex:0 1 6em; text-align:center }
+#wall #wallText { flex:3 }
+#wall :is(#join,#copy) { flex:0 1 auto; max-width:42% }
+.pair { display:flex; align-items:center; gap:9px; justify-content:space-between }
+#countRow { margin-top:14px }
+#count { padding-inline:8px }
+#slots { display:flex; gap:6px; align-items:center; margin-bottom:16px }
+#wall #slots button { background:#21211e; color:#fff; padding:0; font-size:1.25rem; flex-basis:0; min-width:0 }
+#wall #slots button[aria-pressed=true] { color:#ffdc55; box-shadow:inset 0 0 0 3px var(--accent) }
+#slots button.online:before { content:''; position:absolute; top:8px; right:8px; background:#62ee92; width:7px; height:7px; border-radius:50% }
+#wall details { border-top:1px solid var(--line); margin-top:14px; padding-top:8px }
+#wall summary { font-weight:600; padding:8px 0 }
+#adjust .pair { margin-top:10px }
+#qr,#camera { display:block; position:static; margin:0 auto 10px; width:min(100%,380px); height:auto; object-fit:contain; background:#000; border-radius:10px }
+#camera { max-height:43dvh }
+#projection { position:fixed; inset:0; background:black; color:white; z-index:4; overflow:auto; display:grid; place-items:center }
+#projectionExit { position:absolute; inset:0; width:100%; height:100%; outline-offset:-4px }
+#calibrator { width:100%; min-width:0; text-align:center; padding-block:12px; overflow:hidden }
+#calibrator label { display:block; padding-inline:10vw }
+#ruler { border:solid var(--accent); border-width:0 2px 3px; margin:16px auto 6px }
+#calibrator input,#calibrator .pair { width:min(78vw,550px); margin:auto; color:#191912 }
+#calibrator input { height:50px }
+
+#wallOpen.online::after { content:''; position:absolute; top:6px; right:4px; background:#218348; width:8px; height:8px; border-radius:50% }
+#wide { background:#000 }
+@media (orientation:landscape) and (max-height:560px) {
+  #wall:has(#transfer:not([hidden])) { width:min(95vw,760px) }
+  #wall:has(#transfer:not([hidden])) form { position:static; padding-block:2px }
+  #transfer { display:flow-root }
+  #transfer :is(#qr,#camera) { float:inline-start; width:min(42%,70dvh); margin-inline-end:12px; max-height:70dvh }
+  #transfer #instructions { margin-top:0 }
+  #transfer :is(#scanBack,#back) { width:53%; margin-inline-start:auto }
+  #transfer #qr { margin-bottom:0 }
+}

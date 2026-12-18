@@ -36,6 +36,11 @@
   <script defer src="./locales.js"></script>
   <script defer src="./sign.js"></script>
   <script defer src="./app.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./scan.js"></script>
+  <script defer src="./wall.js"></script>
+  <script defer src="./link.js"></script>
+  <script defer src="./panels.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <!-- /web:head -->
@@ -46,6 +51,10 @@
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 8-8 8 8 8m8-16-8 8 8 8"/></svg>
       <strong dir="ltr">webScrollingText</strong>
       <small id="version" dir="ltr"></small>
+      <button id="wallOpen" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="9" height="14" rx="2"/><rect x="13.5" y="5" width="9" height="14" rx="2"/><path d="M6 16h.1m12 0h.1"/></svg>
+        <span data-text="wall"></span>
+      </button>
       <div class="language">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.3" ry="9.3"/><path d="M3 12h18"/></svg>
         <select id="language" aria-label="Language"></select>
@@ -114,6 +123,7 @@
     </form>
     <p data-text="guide"></p>
     <p data-text="effectsHelp"></p>
+    <p data-text="wallHelp"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webScrollingText.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
@@ -122,11 +132,77 @@
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
+    <a href="./THIRD_PARTY.txt" dir="ltr">jsQR · qrcode-generator</a>
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
   </dialog>
+  <dialog id="wall" aria-labelledby="wallTitle">
+    <form method="dialog">
+      <h2 id="wallTitle" data-text="wall"></h2>
+      <button id="wallClose">×</button>
+    </form>
+    <section id="setup">
+      <div class="pair">
+        <input id="wallText" dir="auto" maxlength="300" autocomplete="off">
+        <button id="join" data-text="join"></button>
+      </div>
+      <div class="pair" id="countRow">
+        <b data-text="screens"></b>
+        <div dir="ltr" class="pair">
+          <button id="less">−</button><b id="count"></b><button id="more">+</button>
+        </div>
+      </div>
+      <p data-text="choose"></p>
+      <div id="slots" dir="ltr"></div>
+      <div class="pair">
+        <button id="invite" data-text="invite"></button>
+        <button id="playWall" class="primary" data-text="show"></button>
+      </div>
+      <p id="connection" role="status"></p>
+      <details id="adjust">
+        <summary data-text="adjust"></summary>
+        <p data-text="measure"></p>
+        <button id="measure" data-text="calibrate"></button>
+        <div id="dimensionRows"></div>
+        <label class="pair" id="gapRow"><span data-text="gap"></span>
+          <input id="gap" type="number" min="0" max="60" value="4"> mm
+        </label>
+        <div class="pair" dir="ltr">
+          <button id="earlier">−50 ms</button><output id="delta"></output><button id="later">+50 ms</button>
+        </div>
+      </details>
+      <details id="live">
+        <summary data-text="live"></summary>
+        <p data-text="pairHelp"></p>
+        <button id="pairStart" data-text="pairStart"></button>
+      </details>
+      <button id="leave" data-text="leave" hidden></button>
+    </section>
+    <section id="transfer" hidden>
+      <canvas id="qr" dir="ltr" hidden></canvas>
+      <video id="camera" playsinline muted hidden></video>
+      <p id="instructions"></p>
+      <div class="pair">
+        <input id="code" type="text" dir="ltr" autocomplete="off" spellcheck="false" maxlength="20000">
+        <button id="copy"></button>
+      </div>
+      <button id="scanBack" class="primary" hidden data-text="scanBack"></button>
+      <button id="back" data-text="back"></button>
+    </section>
+    <p id="problem" role="alert"></p>
+  </dialog>
+  <div id="projection" hidden dir="ltr">
+    <canvas id="wide"></canvas>
+    <button id="projectionExit"></button>
+    <div id="calibrator" hidden>
+      <label for="scale" data-text="calibrate"></label>
+      <div id="ruler">5 cm</div>
+      <input type="range" min="60" max="650" step="1" id="scale" value="290">
+      <div class="pair"><button id="cancelScale" data-text="back"></button><button id="saveScale" class="primary">✓</button></div>
+    </div>
+  </div>
 </body>
 </html>

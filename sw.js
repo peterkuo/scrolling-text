@@ -4,6 +4,7 @@ const version = prefix + RELEASE;
 const files = [
   './', './index.html', './style.css', './app.js', './sign.js', './manifest.webmanifest',
   './version.js', './locales.js', './site.js', './download.js', './offline.html', './LICENSE',
+  './THIRD_PARTY.txt', './qr.js', './scan.js', './wall.js', './link.js', './panels.js',
   './icons/app-180.png', './icons/app-192.png', './icons/app-512.png'
 ];
 

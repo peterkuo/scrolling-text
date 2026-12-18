@@ -53,7 +53,7 @@ function createSign(canvas) {
   const pen = sample.getContext('2d', {willReadFrequently:true});
   const type = size => 'bold ' + size + 'px Arial, system-ui, sans-serif';
   let state, width, height, font, length, repeat, offset, last, frame, baseline;
-  let sprite, rim, elapsed = 0;
+  let view, sprite, rim, elapsed = 0;
 
   // Store lit positions only. Measure the actual rows that survive sampling
   // so the low-resolution mask and the full-size type have the same bounds.
@@ -68,7 +68,12 @@ function createSign(canvas) {
     pen.font = type(rows);
     pen.textAlign = 'center';
     pen.direction = state.rtl ? 'rtl' : 'ltr';
-    pen.fillText(state.text, cols / 2, rows + baseline * rows / font, cols - 3);
+    if (view) {
+      pen.translate(cols/2,0);
+      pen.scale(view.stretch[0],1);
+      pen.translate(-cols/2,0);
+    }
+    pen.fillText(state.text, cols / 2, rows + baseline * rows / font, view ? 100000 : cols - 3);
     const pixels = pen.getImageData(0, 0, cols, rows * 2).data;
     let top = rows*2, bottom = -1;
     const lights = [];
@@ -94,7 +99,13 @@ function createSign(canvas) {
   function paint(x) {
     const mid = x + length / 2;
     if (!sprite) {
-      ctx.fillText(state.text, mid, height / 2 + baseline, length);
+      if (view) {
+        ctx.save();
+        ctx.translate(mid,height/2);
+        ctx.scale(...view.stretch);
+        ctx.fillText(state.text,0,baseline);
+        ctx.restore();
+      } else ctx.fillText(state.text, mid, height / 2 + baseline, length);
       return;
     }
     const {lights, pitch, radius} = sprite;
@@ -133,9 +144,17 @@ function createSign(canvas) {
   }
 
   function draw() {
+    ctx.save();
+    ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
     if (!state.text) return;
     ctx.save();
+    if (view) {
+      ctx.beginPath();
+      ctx.rect(0,0,view.width,view.height);
+      ctx.clip();
+    }
     if (rim) {
       drawBorder();
       ctx.translate(rim.margin, rim.margin);
@@ -152,6 +171,12 @@ function createSign(canvas) {
   }
 
   function tick(time) {
+    if (view) {
+      position();
+      draw();
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     const seconds = last ? Math.min(100, time - last) / 1000 : 0;
     last = time;
     elapsed += seconds;
@@ -164,6 +189,7 @@ function createSign(canvas) {
   function play(running, speed) {
     cancelAnimationFrame(frame);
     last = 0;
+    if (!state) return;
     state.speed = speed;
     if (running && state.text && !document.hidden && (state.direction !== 'still' || state.blink || rim)) {
       frame = requestAnimationFrame(tick);
@@ -173,14 +199,33 @@ function createSign(canvas) {
     }
   }
 
+  // All panels use the host's type metrics and the same absolute timeline.
+  function position() {
+    elapsed = view.time() / 1000;
+    offset = startPosition(width, length, state.direction);
+    if (state.direction === 'still') return;
+    const distance = Math.min(font * 1.45, width * .5) * state.speed * elapsed;
+    offset += (state.direction === 'left' ? -distance : distance) % repeat;
+    offset = (offset % repeat + repeat) % repeat;
+    if (offset > width) offset -= repeat;
+  }
+
   function render(options) {
     state = options;
     elapsed = 0;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio || 1, 3, 4096/w, 4096/h);
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
+    view = state.view;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const w = view?.width || cw, h = view?.height || ch;
+    const scale = Math.min(devicePixelRatio || 1, 3, 4096/cw, 4096/ch);
+    canvas.width = Math.round(cw * scale);
+    canvas.height = Math.round(ch * scale);
     ctx.scale(scale, scale);
+    if (view) {
+      const factor = Math.min(cw / view.panelWidth, ch / view.panelHeight);
+      ctx.translate(cw/2, ch/2);
+      ctx.scale(factor,factor);
+      ctx.translate(-view.x-view.panelWidth/2,-view.height/2);
+    }
     rim = state.border && w > 32 && h > 32 ? borderLights(w,h) : null;
     width = w - 2 * (rim?.margin || 0);
     height = h - 2 * (rim?.margin || 0);
@@ -188,11 +233,17 @@ function createSign(canvas) {
     ctx.direction = state.rtl ? 'rtl' : 'ltr';
     ctx.textAlign = 'center';
     const m = ctx.measureText(state.text || 'A');
-    const units = Math.max(.1, m.width / 100);
-    const inkHeight = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100 || 1;
+    const units = view?.units || Math.max(.1, m.width / 100);
+    const localInk = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100 || 1;
+    const inkHeight = view?.ink || localInk;
     const still = state.direction === 'still';
     ({font, length, repeat} = layout(width, height, units, state.size, still, state.presenting, inkHeight));
     baseline = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) * font / 200;
+    if (view) {
+      // Match the host's aspect ratio even with different fallback fonts.
+      const ratio = units * 100 / (m.width || 100);
+      view.stretch = [ratio, inkHeight / localInk];
+    }
     offset = startPosition(width, length, state.direction);
     ctx.font = type(font);
     ctx.fillStyle = state.color;
@@ -200,6 +251,7 @@ function createSign(canvas) {
     const pitch = sprite ? sprite.pitch : 0;
     canvas.style.setProperty('--pitch', pitch + 'px');
     canvas.classList.toggle('matrix', !!pitch);
+    if (view) position();
     draw();
     play(state.running, state.speed);
   }
