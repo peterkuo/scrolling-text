@@ -56,11 +56,11 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-const {layout, startPosition, advance} = createRequire(import.meta.url)('../sign.js');
+const {layout, startPosition, advance, brightness, borderLights} = createRequire(import.meta.url)('../sign.js');
 
 test('default preview fits a greeting and still mode fits the entire line', () => {
   for (const [w,h] of [[294,155],[359,370],[844,390],[1024,370],[768,1024]]) {
-    const sample = layout(w,h,7.4,75,false,false);
+    const sample = layout(w,h,7.4,100,false,false);
     assert.ok(sample.length <= w * .9);
     for (const units of [.3,4,30,300]) {
       const {font,length} = layout(w,h,units,100,true,true);
@@ -92,7 +92,7 @@ test('language controls and color names cover the whole interface', () => {
   for (const [lang,t] of Object.entries(messages)) {
     for (const label of labels) assert.ok(t[label]?.trim(), lang + ' ' + label);
     const names = t.colors.split('|');
-    assert.equal(new Set(names).size, 6, lang);
+    assert.equal(new Set(names).size, 8, lang);
     assert.ok(names.every(name => name.trim()),lang);
   }
   assert.equal(detectLanguage(['nl','zh-TW']),'en');
@@ -111,4 +111,40 @@ test('public URLs cover the automatic entry and all language links', () => {
   const entries = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
   assert.deepEqual(entries.map(m => m[1]), expected.map(([,url]) => url));
   for (const [,url] of expected) assert.ok(read('README.md').includes('('+url+')'));
+});
+
+test('landscape uses measured glyph height and the slider scales the visible ink', () => {
+  for (const [w,h] of [[568,320],[844,390],[1280,800]]) {
+    for (const ink of [.71,.9,1.18]) {
+      const full = layout(w,h,8,100,false,true,ink);
+      const half = layout(w,h,8,50,false,true,ink);
+      assert.ok(Math.abs(full.font * ink / h - .94) < .001);
+      assert.equal(half.font * 2, full.font);
+    }
+  }
+  assert.ok(layout(390,844,5,100,false,true,.92).font < 390);
+  assert.ok(layout(844,390,5,100,true,true,.92).length <= 844 * .94);
+});
+
+test('the text pulse is gradual, stays visible and repeats independently of scrolling', () => {
+  assert.equal(brightness(0),1);
+  assert.equal(brightness(1.6),1);
+  for (let frame=1; frame<=96; frame++) {
+    const b = brightness(frame/60);
+    assert.ok(b >= .31 && b <= 1);
+    assert.ok(Math.abs(b - brightness((frame-1)/60)) < .025);
+  }
+});
+
+test('border bulbs travel clockwise inside the bounds and outside the lettering', () => {
+  for (const [w,h] of [[290,155],[390,844],[844,390],[1280,800]]) {
+    const {bulbs,radius,margin} = borderLights(w,h);
+    assert.equal(new Set(bulbs.map(p=>p.join(','))).size,bulbs.length);
+    assert.ok(bulbs[1][0] > bulbs[0][0]);
+    assert.ok(bulbs.at(-1)[1] > bulbs[0][1]);
+    for (const [x,y] of bulbs) {
+      const edge = Math.min(x,y,w-x,h-y);
+      assert.ok(edge > radius && edge + radius < margin);
+    }
+  }
 });

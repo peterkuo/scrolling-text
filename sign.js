@@ -1,14 +1,13 @@
 'use strict';
 
-// Distances are in CSS pixels. Speed scales with the type so larger screens
-// keep roughly the same reading pace. A short sign rests in the center first.
-function layout(width, height, units, percent, still, presenting) {
-  const available = presenting ? height : Math.max(72, height - 96);
-  // Fit a short phrase at the default setting. Keep longer previews legible
-  // by showing the leading part rather than shrinking the whole line.
-  const preview = width * 1.18 / Math.max(3, Math.min(units, 8));
-  const limit = Math.min(available / 1.22, presenting ? width * .62 : preview);
-  const font = Math.min(limit * percent / 100, still ? width * .93 / units : Infinity);
+// Size the visible ink, not the font's em box. The width guard keeps a
+// complete character legible in portrait. Still mode must fit the whole line.
+function layout(width, height, units, percent, still, presenting, inkHeight = 1) {
+  const preview = width * .89 / Math.max(3, Math.min(units, 8));
+  const available = presenting ? height : Math.max(40, height - 104);
+  const heightLimit = available * .94 / Math.max(.58, inkHeight);
+  const limit = presenting ? Math.min(heightLimit, width * .94) : Math.min(heightLimit, preview);
+  const font = Math.min(limit, still ? width * .93 / units : Infinity) * percent / 100;
   const length = units * font;
   const gap = Math.min(width * .55, Math.max(font * 1.2, width * .24));
   return {font, length, repeat:Math.max(width, length + gap)};
@@ -27,17 +26,38 @@ function advance(x, distance, direction, width, length, repeat) {
   return x;
 }
 
+// A slow dip in brightness keeps the letters readable throughout the cycle.
+function brightness(seconds) {
+  return .66 + .34 * Math.cos(seconds * 2 * Math.PI / 1.6);
+}
+
+// Fixed bulbs, with three soft tails traveling clockwise. Space each side
+// independently so each corner has exactly one bulb on any aspect ratio.
+function borderLights(width, height) {
+  const radius = Math.max(1.7, Math.min(width, height) * .009);
+  const inset = radius * 2.5;
+  const w = width - 2 * inset, h = height - 2 * inset;
+  const nx = Math.max(1, Math.round(w / (radius * 3.8)));
+  const ny = Math.max(1, Math.round(h / (radius * 3.8)));
+  const bulbs = [];
+  for (let i=0; i<nx; i++) bulbs.push([inset + w*i/nx, inset]);
+  for (let i=0; i<ny; i++) bulbs.push([width-inset, inset + h*i/ny]);
+  for (let i=0; i<nx; i++) bulbs.push([width-inset - w*i/nx, height-inset]);
+  for (let i=0; i<ny; i++) bulbs.push([inset, height-inset - h*i/ny]);
+  return {radius, bulbs, margin:Math.ceil(radius * 4.8)};
+}
+
 function createSign(canvas) {
   const ctx = canvas.getContext('2d');
   const sample = document.createElement('canvas');
   const pen = sample.getContext('2d', {willReadFrequently:true});
   const type = size => 'bold ' + size + 'px Arial, system-ui, sans-serif';
   let state, width, height, font, length, repeat, offset, last, frame, baseline;
-  let sprite;
+  let sprite, rim, elapsed = 0;
 
-  // Rasterize the message only when its content or appearance changes.
-  // The small mask keeps long text within mobile canvas size limits.
-  function dots() {
+  // Store lit positions only. Measure the actual rows that survive sampling
+  // so the low-resolution mask and the full-size type have the same bounds.
+  function dots(inkHeight) {
     const dense = /[\u3000-\u9fff\uac00-\ud7af]/u.test(state.text);
     const rows = Math.min(dense ? 44 : 32, Math.floor(font / 1.85));
     if (rows < 12) return;
@@ -50,17 +70,25 @@ function createSign(canvas) {
     pen.direction = state.rtl ? 'rtl' : 'ltr';
     pen.fillText(state.text, cols / 2, rows + baseline * rows / font, cols - 3);
     const pixels = pen.getImageData(0, 0, cols, rows * 2).data;
-    // Store lit positions, not a screen-sized copy of the whole message.
-    const pitch = font / rows;
+    let top = rows*2, bottom = -1;
     const lights = [];
     for (let x=0; x<cols; x++) {
       const column = [];
       for (let y=0; y<rows*2; y++) {
-        if (pixels[(y * cols + x) * 4 + 3] > 95) column.push((y + .5 - rows) * pitch);
+        if (pixels[(y * cols + x) * 4 + 3] <= 95) continue;
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+        column.push(y);
       }
       lights.push(column);
     }
-    return {lights, pitch};
+    if (bottom < top) return;
+    const pitch = font / rows;
+    const stepY = inkHeight * font / (bottom - top + 1);
+    for (const column of lights) {
+      for (let i=0; i<column.length; i++) column[i] = (column[i] - (bottom + top)/2) * stepY;
+    }
+    return {lights, pitch, radius:Math.min(pitch,stepY) * .44};
   }
 
   function paint(x) {
@@ -69,32 +97,65 @@ function createSign(canvas) {
       ctx.fillText(state.text, mid, height / 2 + baseline, length);
       return;
     }
-    const {lights, pitch} = sprite;
+    const {lights, pitch, radius} = sprite;
     const origin = mid - (lights.length - 1) * pitch / 2;
     ctx.beginPath();
     for (let i=Math.max(0,Math.floor(-origin/pitch)); i<lights.length; i++) {
       const px = origin + i * pitch;
       if (px > width + pitch) break;
       for (const dy of lights[i]) {
-        ctx.moveTo(px + pitch * .424, height / 2 + dy);
-        ctx.arc(px, height / 2 + dy, pitch * .424, 0, Math.PI * 2);
+        ctx.moveTo(px + radius, height / 2 + dy);
+        ctx.arc(px, height / 2 + dy, radius, 0, Math.PI * 2);
       }
     }
     ctx.fill();
   }
 
+  function drawBorder() {
+    const {radius, bulbs} = rim;
+    ctx.save();
+    for (let i=0; i<bulbs.length; i++) {
+      const [x,y] = bulbs[i];
+      const phase = (3 + elapsed / 2 - i * 3 / bulbs.length) % 1;
+      const glow = Math.exp(-phase * 5);
+      ctx.globalAlpha = .22 + .78 * glow;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      if (glow > .2) {
+        ctx.globalAlpha = .22 * glow;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 1.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function draw() {
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!state.text) return;
+    ctx.save();
+    if (rim) {
+      drawBorder();
+      ctx.translate(rim.margin, rim.margin);
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.clip();
+    }
+    if (!state.presenting) ctx.translate(0, -12);
+    if (state.blink) ctx.globalAlpha = brightness(elapsed);
     paint(offset);
     if (offset + repeat < width) paint(offset + repeat);
     if (offset - repeat + length > 0) paint(offset - repeat);
+    ctx.restore();
   }
 
   function tick(time) {
     const seconds = last ? Math.min(100, time - last) / 1000 : 0;
     last = time;
-    const distance = font * 1.45 * state.speed * seconds;
+    elapsed += seconds;
+    const distance = Math.min(font * 1.45, width * .5) * state.speed * seconds;
     offset = advance(offset, distance, state.direction, width, length, repeat);
     draw();
     frame = requestAnimationFrame(tick);
@@ -104,30 +165,38 @@ function createSign(canvas) {
     cancelAnimationFrame(frame);
     last = 0;
     state.speed = speed;
-    if (running && state.text && state.direction !== 'still' && !document.hidden)
+    if (running && state.text && !document.hidden && (state.direction !== 'still' || state.blink || rim)) {
       frame = requestAnimationFrame(tick);
+    } else if (state.blink) {
+      elapsed = 0;
+      draw();
+    }
   }
 
   function render(options) {
     state = options;
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio || 1, 3, 4096/width, 4096/height);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
+    elapsed = 0;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const scale = Math.min(devicePixelRatio || 1, 3, 4096/w, 4096/h);
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
     ctx.scale(scale, scale);
+    rim = state.border && w > 32 && h > 32 ? borderLights(w,h) : null;
+    width = w - 2 * (rim?.margin || 0);
+    height = h - 2 * (rim?.margin || 0);
     ctx.font = type(100);
     ctx.direction = state.rtl ? 'rtl' : 'ltr';
     ctx.textAlign = 'center';
     const m = ctx.measureText(state.text || 'A');
     const units = Math.max(.1, m.width / 100);
+    const inkHeight = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100 || 1;
     const still = state.direction === 'still';
-    ({font, length, repeat} = layout(width, height, units, state.size, still, state.presenting));
+    ({font, length, repeat} = layout(width, height, units, state.size, still, state.presenting, inkHeight));
     baseline = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) * font / 200;
     offset = startPosition(width, length, state.direction);
     ctx.font = type(font);
     ctx.fillStyle = state.color;
-    sprite = state.led && state.text && dots();
+    sprite = state.led && state.text && dots(inkHeight);
     const pitch = sprite ? sprite.pitch : 0;
     canvas.style.setProperty('--pitch', pitch + 'px');
     canvas.classList.toggle('matrix', !!pitch);
@@ -138,4 +207,4 @@ function createSign(canvas) {
   return {render,play};
 }
 
-if (typeof module !== 'undefined') module.exports = {layout,startPosition,advance};
+if (typeof module !== 'undefined') module.exports = {layout,startPosition,advance,brightness,borderLights};

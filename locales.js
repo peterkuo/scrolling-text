@@ -25,8 +25,11 @@ const messages = {
     "pause": "Pause",
     "exit": "Tap to exit",
     "led": "LED dots",
-    "colors": "White|Yellow|Red|Pink|Green|Blue",
-    "guide": "Type a message and press Full screen. Tap anywhere or press Esc to return. Choose Still to fit the entire line. Toggle LED for solid letters. Keep the page visible. Your device may still lock or show browser controls."
+    "colors": "Red|Amber|Yellow|Green|Cyan|Blue|Pink|White",
+    "guide": "Type a message and press Full screen. Tap anywhere or press Esc to return. Choose Still to fit the entire line. Toggle LED for solid letters. Keep the page visible. Your device may still lock or show browser controls.",
+    "blink": "Blink",
+    "border": "Chase",
+    "effectsHelp": "Blink gently dims the text. Chase moves lights around the edge. Both also work with Still."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -52,8 +55,11 @@ const messages = {
     "pause": "暫停",
     "exit": "輕點畫面即可返回",
     "led": "LED 點陣",
-    "colors": "白色|黃色|紅色|粉紅色|綠色|藍色",
-    "guide": "輸入文字後按「全螢幕播放」，輕點畫面或按 Esc 返回。選「靜止」會縮小文字，讓整句入鏡。點 LED 可切換實心字。展示時請保持頁面在前景。裝置仍可能鎖定，部分瀏覽器會保留工具列。"
+    "colors": "紅色|琥珀橙|黃色|綠色|青色|藍色|粉紅色|白色",
+    "guide": "輸入文字後按「全螢幕播放」，輕點畫面或按 Esc 返回。選「靜止」會縮小文字，讓整句入鏡。點 LED 可切換實心字。展示時請保持頁面在前景。裝置仍可能鎖定，部分瀏覽器會保留工具列。",
+    "blink": "閃爍",
+    "border": "跑燈",
+    "effectsHelp": "「閃爍」讓文字緩慢明暗交替，「跑燈」讓亮點沿著邊框繞圈。靜止時也能開啟，按暫停可停止預覽。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -79,8 +85,11 @@ const messages = {
     "pause": "暂停",
     "exit": "轻触屏幕返回",
     "led": "LED 点阵",
-    "colors": "白色|黄色|红色|粉色|绿色|蓝色",
-    "guide": "输入文字后按“全屏播放”，轻触屏幕或按 Esc 返回。选“静止”可缩小文字，显示整句。点 LED 切换实心字。请保持页面在前台。设备仍可能锁屏，部分浏览器会保留工具栏。"
+    "colors": "红色|琥珀橙|黄色|绿色|青色|蓝色|粉色|白色",
+    "guide": "输入文字后按“全屏播放”，轻触屏幕或按 Esc 返回。选“静止”可缩小文字，显示整句。点 LED 切换实心字。请保持页面在前台。设备仍可能锁屏，部分浏览器会保留工具栏。",
+    "blink": "闪烁",
+    "border": "跑灯",
+    "effectsHelp": "“闪烁”让文字缓慢明暗交替，“跑灯”让亮点沿着边框绕圈。静止时也能开启。"
   },
   "ja": {
     "name": "日本語",
@@ -106,8 +115,11 @@ const messages = {
     "pause": "一時停止",
     "exit": "タップで戻る",
     "led": "LED ドット",
-    "colors": "白|黄|赤|ピンク|緑|青",
-    "guide": "文字を入力し「全画面表示」を押します。タップまたは Esc で戻ります。「静止」で全文を一行に収め、LED で通常の文字に切り替えられます。ページを開いたままにしてください。画面がロックされたりツールバーが残ったりする場合があります。"
+    "colors": "赤|アンバー|黄|緑|シアン|青|ピンク|白",
+    "guide": "文字を入力し「全画面表示」を押します。タップまたは Esc で戻ります。「静止」で全文を一行に収め、LED で通常の文字に切り替えられます。ページを開いたままにしてください。画面がロックされたりツールバーが残ったりする場合があります。",
+    "blink": "点滅",
+    "border": "周回灯",
+    "effectsHelp": "点滅で文字の明るさがゆっくり変わり、周回灯で画面の縁を光が回ります。静止中も使えます。"
   },
   "ko": {
     "name": "한국어",
@@ -133,8 +145,11 @@ const messages = {
     "pause": "일시 정지",
     "exit": "화면을 눌러 돌아가기",
     "led": "LED 도트",
-    "colors": "흰색|노란색|빨간색|분홍색|녹색|파란색",
-    "guide": "메시지를 입력하고 전체 화면을 누르세요. 화면을 누르거나 Esc 키로 돌아갑니다. 고정을 선택하면 한 줄에 맞춰집니다. LED를 누르면 일반 글자로 전환됩니다. 페이지를 계속 표시하세요. 화면이 잠기거나 도구 모음이 남을 수 있습니다."
+    "colors": "빨간색|호박색|노란색|녹색|청록색|파란색|분홍색|흰색",
+    "guide": "메시지를 입력하고 전체 화면을 누르세요. 화면을 누르거나 Esc 키로 돌아갑니다. 고정을 선택하면 한 줄에 맞춰집니다. LED를 누르면 일반 글자로 전환됩니다. 페이지를 계속 표시하세요. 화면이 잠기거나 도구 모음이 남을 수 있습니다.",
+    "blink": "깜빡임",
+    "border": "테두리",
+    "effectsHelp": "깜빡임은 글자 밝기를 천천히 바꿉니다. 테두리를 켜면 불빛이 가장자리를 따라 돕니다. 고정 상태에서도 사용할 수 있습니다."
   },
   "es": {
     "name": "Español",
@@ -160,8 +175,11 @@ const messages = {
     "pause": "Pausa",
     "exit": "Toca para volver",
     "led": "Puntos LED",
-    "colors": "Blanco|Amarillo|Rojo|Rosa|Verde|Azul",
-    "guide": "Escribe y pulsa Pantalla completa. Toca la pantalla o pulsa Esc para volver. Fijo ajusta el texto a una línea. Desactiva LED para ver letras sólidas. Mantén la página visible. La pantalla podría bloquearse o mostrar la barra del navegador."
+    "colors": "Rojo|Ámbar|Amarillo|Verde|Cian|Azul|Rosa|Blanco",
+    "guide": "Escribe y pulsa Pantalla completa. Toca la pantalla o pulsa Esc para volver. Fijo ajusta el texto a una línea. Desactiva LED para ver letras sólidas. Mantén la página visible. La pantalla podría bloquearse o mostrar la barra del navegador.",
+    "blink": "Parpadeo",
+    "border": "Borde",
+    "effectsHelp": "Parpadeo varía el brillo del texto suavemente. Borde mueve luces por el contorno. Ambos funcionan en modo Fijo."
   },
   "pt": {
     "name": "Português",
@@ -187,8 +205,11 @@ const messages = {
     "pause": "Pausar",
     "exit": "Toque para voltar",
     "led": "Pontos LED",
-    "colors": "Branco|Amarelo|Vermelho|Rosa|Verde|Azul",
-    "guide": "Digite e toque em Tela cheia. Toque na tela ou pressione Esc para voltar. Fixo ajusta tudo em uma linha. Desative LED para letras sólidas. Mantenha a página visível. A tela pode bloquear ou exibir a barra do navegador."
+    "colors": "Vermelho|Âmbar|Amarelo|Verde|Ciano|Azul|Rosa|Branco",
+    "guide": "Digite e toque em Tela cheia. Toque na tela ou pressione Esc para voltar. Fixo ajusta tudo em uma linha. Desative LED para letras sólidas. Mantenha a página visível. A tela pode bloquear ou exibir a barra do navegador.",
+    "blink": "Piscar",
+    "border": "Borda",
+    "effectsHelp": "Piscar varia o brilho do texto suavemente. Borda move luzes pelo contorno. Ambos funcionam no modo Fixo."
   },
   "fr": {
     "name": "Français",
@@ -214,8 +235,11 @@ const messages = {
     "pause": "Pause",
     "exit": "Touchez pour revenir",
     "led": "Points LED",
-    "colors": "Blanc|Jaune|Rouge|Rose|Vert|Bleu",
-    "guide": "Écrivez puis touchez Plein écran. Touchez l’écran ou appuyez sur Échap pour revenir. Fixe ajuste le texte sur une ligne. Désactivez LED pour des lettres pleines. Gardez la page visible. L’écran peut se verrouiller ou afficher la barre du navigateur."
+    "colors": "Rouge|Ambre|Jaune|Vert|Cyan|Bleu|Rose|Blanc",
+    "guide": "Écrivez puis touchez Plein écran. Touchez l’écran ou appuyez sur Échap pour revenir. Fixe ajuste le texte sur une ligne. Désactivez LED pour des lettres pleines. Gardez la page visible. L’écran peut se verrouiller ou afficher la barre du navigateur.",
+    "blink": "Clignoter",
+    "border": "Contour",
+    "effectsHelp": "Clignoter fait varier doucement la luminosité du texte. Contour fait circuler des lumières sur les bords. Les deux fonctionnent en mode Fixe."
   },
   "de": {
     "name": "Deutsch",
@@ -241,8 +265,11 @@ const messages = {
     "pause": "Pause",
     "exit": "Tippen zum Beenden",
     "led": "LED-Punkte",
-    "colors": "Weiß|Gelb|Rot|Rosa|Grün|Blau",
-    "guide": "Text eingeben und Vollbild wählen. Zum Zurückkehren tippen oder Esc drücken. Statisch passt den Text in eine Zeile ein. LED für normale Buchstaben ausschalten. Die Seite sichtbar lassen. Die Bildschirmsperre kann sich aktivieren und die Browserleiste sichtbar bleiben."
+    "colors": "Rot|Bernstein|Gelb|Grün|Cyan|Blau|Rosa|Weiß",
+    "guide": "Text eingeben und Vollbild wählen. Zum Zurückkehren tippen oder Esc drücken. Statisch passt den Text in eine Zeile ein. LED für normale Buchstaben ausschalten. Die Seite sichtbar lassen. Die Bildschirmsperre kann sich aktivieren und die Browserleiste sichtbar bleiben.",
+    "blink": "Blinken",
+    "border": "Lauflicht",
+    "effectsHelp": "Blinken ändert sanft die Helligkeit der Schrift. Lauflicht bewegt Lichtpunkte am Rand entlang. Beides geht auch mit statischem Text."
   },
   "it": {
     "name": "Italiano",
@@ -268,8 +295,11 @@ const messages = {
     "pause": "Pausa",
     "exit": "Tocca per tornare",
     "led": "Punti LED",
-    "colors": "Bianco|Giallo|Rosso|Rosa|Verde|Blu",
-    "guide": "Scrivi e premi Schermo intero. Tocca lo schermo o premi Esc per tornare. Fisso adatta il testo a una riga. Disattiva LED per lettere piene. Tieni la pagina visibile. Lo schermo può bloccarsi o mostrare la barra del browser."
+    "colors": "Rosso|Ambra|Giallo|Verde|Ciano|Blu|Rosa|Bianco",
+    "guide": "Scrivi e premi Schermo intero. Tocca lo schermo o premi Esc per tornare. Fisso adatta il testo a una riga. Disattiva LED per lettere piene. Tieni la pagina visibile. Lo schermo può bloccarsi o mostrare la barra del browser.",
+    "blink": "Lampeggio",
+    "border": "Bordo",
+    "effectsHelp": "Lampeggio varia lentamente la luminosità del testo. Bordo fa scorrere luci lungo il contorno. Entrambi funzionano in modalità Fisso."
   },
   "ru": {
     "name": "Русский",
@@ -295,8 +325,11 @@ const messages = {
     "pause": "Пауза",
     "exit": "Коснитесь для выхода",
     "led": "Точки LED",
-    "colors": "Белый|Жёлтый|Красный|Розовый|Зелёный|Синий",
-    "guide": "Введите текст и нажмите «На весь экран». Для возврата коснитесь экрана или нажмите Esc. «Стоп» уместит текст в одну строку. Отключите LED для сплошных букв. Не сворачивайте страницу. Возможна блокировка экрана или показ панели браузера."
+    "colors": "Красный|Янтарный|Жёлтый|Зелёный|Голубой|Синий|Розовый|Белый",
+    "guide": "Введите текст и нажмите «На весь экран». Для возврата коснитесь экрана или нажмите Esc. «Стоп» уместит текст в одну строку. Отключите LED для сплошных букв. Не сворачивайте страницу. Возможна блокировка экрана или показ панели браузера.",
+    "blink": "Мигание",
+    "border": "Рамка",
+    "effectsHelp": "«Мигание» плавно меняет яркость текста. «Рамка» запускает огни по краям. Оба эффекта работают и в режиме «Стоп»."
   },
   "tr": {
     "name": "Türkçe",
@@ -322,8 +355,11 @@ const messages = {
     "pause": "Duraklat",
     "exit": "Dönmek için dokunun",
     "led": "LED noktalar",
-    "colors": "Beyaz|Sarı|Kırmızı|Pembe|Yeşil|Mavi",
-    "guide": "Mesajı yazıp Tam ekran’a basın. Dönmek için ekrana dokunun veya Esc’ye basın. Sabit, yazıyı tek satıra sığdırır. Düz harfler için LED’i kapatın. Sayfayı görünür tutun. Ekran kilitlenebilir veya tarayıcı çubuğu görünebilir."
+    "colors": "Kırmızı|Kehribar|Sarı|Yeşil|Camgöbeği|Mavi|Pembe|Beyaz",
+    "guide": "Mesajı yazıp Tam ekran’a basın. Dönmek için ekrana dokunun veya Esc’ye basın. Sabit, yazıyı tek satıra sığdırır. Düz harfler için LED’i kapatın. Sayfayı görünür tutun. Ekran kilitlenebilir veya tarayıcı çubuğu görünebilir.",
+    "blink": "Yanıp sön",
+    "border": "Çerçeve",
+    "effectsHelp": "Yanıp sön yazının parlaklığını yavaşça değiştirir. Çerçeve ışıkları kenarlarda dolaştırır. İkisi de sabit yazıyla çalışır."
   },
   "ar": {
     "name": "العربية",
@@ -349,8 +385,11 @@ const messages = {
     "pause": "إيقاف مؤقت",
     "exit": "المس للعودة",
     "led": "نقاط LED",
-    "colors": "أبيض|أصفر|أحمر|وردي|أخضر|أزرق",
-    "guide": "اكتب رسالة واضغط على ملء الشاشة. المس الشاشة أو اضغط على Esc للعودة. اختر ثابت لعرض النص في سطر واحد. أوقف LED لعرض حروف متصلة بلا نقاط. أبقِ الصفحة ظاهرة. قد تُقفل الشاشة أو يظهر شريط المتصفح."
+    "colors": "أحمر|كهرماني|أصفر|أخضر|سماوي|أزرق|وردي|أبيض",
+    "guide": "اكتب رسالة واضغط على ملء الشاشة. المس الشاشة أو اضغط على Esc للعودة. اختر ثابت لعرض النص في سطر واحد. أوقف LED لعرض حروف متصلة بلا نقاط. أبقِ الصفحة ظاهرة. قد تُقفل الشاشة أو يظهر شريط المتصفح.",
+    "blink": "وميض",
+    "border": "إطار",
+    "effectsHelp": "يغيّر الوميض سطوع النص برفق وتدور أضواء الإطار حول الحواف. يعمل التأثيران مع النص الثابت أيضًا."
   },
   "hi": {
     "name": "हिन्दी",
@@ -376,8 +415,11 @@ const messages = {
     "pause": "रोकें",
     "exit": "लौटने के लिए टैप करें",
     "led": "LED बिंदु",
-    "colors": "सफ़ेद|पीला|लाल|गुलाबी|हरा|नीला",
-    "guide": "संदेश लिखकर पूरी स्क्रीन दबाएँ। लौटने के लिए स्क्रीन पर टैप करें या Esc दबाएँ। स्थिर से पूरा संदेश एक पंक्ति में दिखता है। सामान्य अक्षरों के लिए LED बंद करें। पेज खुला रखें। स्क्रीन लॉक हो सकती है या ब्राउज़र की पट्टी दिख सकती है।"
+    "colors": "लाल|अंबर|पीला|हरा|आसमानी|नीला|गुलाबी|सफ़ेद",
+    "guide": "संदेश लिखकर पूरी स्क्रीन दबाएँ। लौटने के लिए स्क्रीन पर टैप करें या Esc दबाएँ। स्थिर से पूरा संदेश एक पंक्ति में दिखता है। सामान्य अक्षरों के लिए LED बंद करें। पेज खुला रखें। स्क्रीन लॉक हो सकती है या ब्राउज़र की पट्टी दिख सकती है।",
+    "blink": "झिलमिल",
+    "border": "किनारा",
+    "effectsHelp": "झिलमिल से अक्षरों की चमक धीरे बदलती है। किनारा चुनने पर रोशनी चारों ओर घूमती है। दोनों प्रभाव स्थिर संदेश पर भी काम करते हैं।"
   },
   "bn": {
     "name": "বাংলা",
@@ -403,8 +445,11 @@ const messages = {
     "pause": "বিরতি",
     "exit": "ফিরতে ট্যাপ করুন",
     "led": "LED বিন্দু",
-    "colors": "সাদা|হলুদ|লাল|গোলাপি|সবুজ|নীল",
-    "guide": "বার্তা লিখে পূর্ণ পর্দা চাপুন। ফিরতে পর্দায় ট্যাপ করুন বা Esc চাপুন। স্থির বেছে নিলে পুরো বার্তা এক লাইনে দেখা যায়। সাধারণ অক্ষরের জন্য LED বন্ধ করুন। পৃষ্ঠাটি খোলা রাখুন। পর্দা লক হতে পারে বা ব্রাউজারের বার দেখা যেতে পারে।"
+    "colors": "লাল|অ্যাম্বার|হলুদ|সবুজ|আকাশি|নীল|গোলাপি|সাদা",
+    "guide": "বার্তা লিখে পূর্ণ পর্দা চাপুন। ফিরতে পর্দায় ট্যাপ করুন বা Esc চাপুন। স্থির বেছে নিলে পুরো বার্তা এক লাইনে দেখা যায়। সাধারণ অক্ষরের জন্য LED বন্ধ করুন। পৃষ্ঠাটি খোলা রাখুন। পর্দা লক হতে পারে বা ব্রাউজারের বার দেখা যেতে পারে।",
+    "blink": "ঝলক",
+    "border": "সীমানা",
+    "effectsHelp": "ঝলক লেখার উজ্জ্বলতা ধীরে বদলায়। সীমানা বেছে নিলে চারপাশে আলো ঘোরে। স্থির লেখাতেও দুটোই কাজ করে।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -430,8 +475,11 @@ const messages = {
     "pause": "Jeda",
     "exit": "Ketuk untuk kembali",
     "led": "Titik LED",
-    "colors": "Putih|Kuning|Merah|Merah muda|Hijau|Biru",
-    "guide": "Tulis pesan lalu tekan Layar penuh. Ketuk layar atau tekan Esc untuk kembali. Pilih Diam agar teks muat dalam satu baris. Matikan LED untuk huruf biasa. Biarkan halaman terlihat. Layar bisa terkunci atau bilah peramban tetap terlihat."
+    "colors": "Merah|Kuning jingga|Kuning|Hijau|Sian|Biru|Merah muda|Putih",
+    "guide": "Tulis pesan lalu tekan Layar penuh. Ketuk layar atau tekan Esc untuk kembali. Pilih Diam agar teks muat dalam satu baris. Matikan LED untuk huruf biasa. Biarkan halaman terlihat. Layar bisa terkunci atau bilah peramban tetap terlihat.",
+    "blink": "Kedip",
+    "border": "Bingkai",
+    "effectsHelp": "Kedip mengubah kecerahan teks perlahan. Bingkai membuat lampu berputar di tepi layar. Keduanya juga berfungsi dalam mode Diam."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -457,8 +505,11 @@ const messages = {
     "pause": "Tạm dừng",
     "exit": "Chạm để quay lại",
     "led": "Chấm LED",
-    "colors": "Trắng|Vàng|Đỏ|Hồng|Xanh lá|Xanh dương",
-    "guide": "Nhập tin rồi nhấn Toàn màn hình. Chạm vào màn hình hoặc nhấn Esc để quay lại. Chọn Đứng yên để vừa một dòng. Tắt LED để dùng chữ thường nét liền. Giữ trang hiển thị. Màn hình vẫn có thể bị khóa hoặc hiện thanh trình duyệt."
+    "colors": "Đỏ|Hổ phách|Vàng|Xanh lá|Xanh lơ|Xanh dương|Hồng|Trắng",
+    "guide": "Nhập tin rồi nhấn Toàn màn hình. Chạm vào màn hình hoặc nhấn Esc để quay lại. Chọn Đứng yên để vừa một dòng. Tắt LED để dùng chữ thường nét liền. Giữ trang hiển thị. Màn hình vẫn có thể bị khóa hoặc hiện thanh trình duyệt.",
+    "blink": "Nhấp nháy",
+    "border": "Viền",
+    "effectsHelp": "Nhấp nháy thay đổi độ sáng chữ từ từ. Viền cho đèn chạy quanh màn hình. Cả hai đều dùng được khi chữ đứng yên."
   },
   "th": {
     "name": "ไทย",
@@ -484,8 +535,11 @@ const messages = {
     "pause": "หยุดชั่วคราว",
     "exit": "แตะเพื่อกลับ",
     "led": "จุด LED",
-    "colors": "ขาว|เหลือง|แดง|ชมพู|เขียว|น้ำเงิน",
-    "guide": "พิมพ์ข้อความแล้วกดเต็มหน้าจอ แตะหน้าจอหรือกด Esc เพื่อกลับ เลือกนิ่งเพื่อให้ข้อความพอดีหนึ่งบรรทัด ปิด LED เพื่อแสดงตัวอักษรปกติ เปิดหน้านี้ค้างไว้ หน้าจออาจล็อกหรือยังแสดงแถบเบราว์เซอร์"
+    "colors": "แดง|สีอำพัน|เหลือง|เขียว|สีฟ้าอมเขียว|น้ำเงิน|ชมพู|ขาว",
+    "guide": "พิมพ์ข้อความแล้วกดเต็มหน้าจอ แตะหน้าจอหรือกด Esc เพื่อกลับ เลือกนิ่งเพื่อให้ข้อความพอดีหนึ่งบรรทัด ปิด LED เพื่อแสดงตัวอักษรปกติ เปิดหน้านี้ค้างไว้ หน้าจออาจล็อกหรือยังแสดงแถบเบราว์เซอร์",
+    "blink": "กะพริบ",
+    "border": "ไฟวิ่ง",
+    "effectsHelp": "กะพริบจะปรับความสว่างตัวอักษรช้า ๆ ส่วนไฟวิ่งจะทำให้แสงวิ่งรอบขอบจอ ใช้ได้ทั้งสองแบบแม้ข้อความอยู่นิ่ง"
   }
 };
 

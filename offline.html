@@ -27,14 +27,26 @@ button:active { filter:brightness(.88) }
 :focus-visible, .language:focus-within, .field:focus-within { outline:3px solid #926711; outline-offset:2px }
 #board { background:#131412; height:clamp(245px,42vh,450px); border-radius:24px; overflow:hidden; position:relative; color:white; isolation:isolate }
 canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
-#led, #preview { position:absolute; bottom:14px; color:#eeeee9 }
-#led { left:18px; gap:8px; font-size:.81rem; letter-spacing:.04em; font-weight:650; padding-inline:8px }
+#board { container-type:inline-size }
+.effects, #preview { position:absolute; bottom:14px; color:#eeeee9 }
+.effects { display:flex; left:16px; gap:6px; max-width:calc(100% - 90px) }
+.effects button { gap:6px; padding:0 10px; color:#dfdfdc; font-size:.82rem; font-weight:600; line-height:1.15; overflow-wrap:anywhere; background:#222320; border:1px solid #ffffff22; border-radius:22px }
+.effects svg { width:18px; height:18px }
+.effects [aria-pressed=true] { color:var(--accent); background:#382e12; border-color:#ffcb3980 }
+@container (max-width:440px) {
+  .effects { left:10px; gap:3px; max-width:calc(100% - 72px) }
+  .effects button { font-size:.77rem; padding:0 7px }
+  .effects button:not(#led) svg { display:none }
+}
+@container (max-width:325px) {
+  .effects button { padding:0 5px; font-size:.73rem }
+  .effects #led span { display:none }
+}
 .dots { width:18px; height:18px; background:radial-gradient(circle,currentColor 1.65px,transparent 2px) 0 0/6px 6px }
-#led[aria-pressed=true] { color:var(--accent) }
 #preview { right:18px; background:#ffffff18; border:1px solid #ffffff20; border-radius:50% }
 .play { fill:currentColor }
 .pause { stroke-width:3.5 }
-#preview[aria-pressed=true] .play, #preview[aria-pressed=false] .pause, #exit, .present #led, .present #preview { display:none }
+#preview[aria-pressed=true] .play, #preview[aria-pressed=false] .pause, #exit, .present .effects, .present #preview { display:none }
 .present { overflow:hidden; background:#10110f }
 .present #board { position:fixed; inset:0; height:100%; z-index:2; border-radius:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
 .present canvas { position:static }
@@ -63,10 +75,11 @@ input::-moz-range-track { background:var(--rail); height:5px; border-radius:5px 
 input::-webkit-slider-thumb { appearance:none; margin-top:-9px; width:23px; height:23px; border-radius:50%; background:white; border:2px solid #30312c; box-shadow:0 2px 4px #0002 }
 input::-moz-range-thumb { width:19px; height:19px; border-radius:50%; background:white; border:2px solid #30312c }
 .palette, .motion { padding-top:10px; row-gap:6px }
-#colors { justify-content:space-between; width:min(100%,276px) }
+#colors { justify-content:space-between; width:min(100%,320px) }
 #colors button { flex:1; min-width:0 }
 #colors button::before { content:''; width:28px; height:28px; border-radius:50%; background:var(--ink); box-shadow:inset 0 0 0 1px #0002 }
 #colors [aria-pressed=true]::before { outline:2px solid #292925; outline-offset:3px }
+#colors button:nth-child(6) svg { stroke:white }
 #colors svg { position:absolute; width:18px; height:18px; stroke-width:3 }
 #colors [aria-pressed=false] svg { display:none }
 #directions { width:min(100%,256px); padding:4px; background:#e9e8e2; border-radius:14px }
@@ -75,7 +88,7 @@ input::-moz-range-thumb { width:19px; height:19px; border-radius:50%; background
 @media (hover:hover) {
   header button:hover, #clear:hover, #close:hover, #directions [aria-pressed=false]:hover,.language:hover { background-color:#0000000b }
   #show:hover { background-color:#ffc317 }
-  #led:hover,#preview:hover { background-color:#ffffff24 }
+  .effects button:hover,#preview:hover { filter:brightness(1.2) }
 }
 dialog { color:inherit; width:min(92vw,30rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffefb; padding:0 22px 22px; overflow-wrap:anywhere }
 dialog::backdrop { background:#17171170 }
@@ -94,6 +107,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .palette,.motion { align-content:stretch; flex-direction:column; align-items:stretch; justify-content:start }
   #colors,#directions { width:100% }
   #colors { height:52px }
+  #colors [aria-pressed=true]::before { outline-offset:1px }
 }
 @media (max-width:660px) and (orientation:portrait), (max-width:540px) {
   body { padding-inline: max(4vw,env(safe-area-inset-left)) max(4vw,env(safe-area-inset-right)); padding-bottom:max(14px,env(safe-area-inset-bottom)) }
@@ -103,8 +117,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .language { margin-inline-end:0 }
   #version { margin-inline-start:6px; font-size:.72rem }
   #board { height:clamp(155px,calc(100svh - 472px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
-  #led,#preview { bottom:6px }
-  #led { left:7px }
+  .effects,#preview { bottom:10px }
   #preview { right:9px }
   .editor { display:contents }
   .field,#show { height:54px; border-radius:13px; gap:10px }
@@ -124,7 +137,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   :is(:lang(zh),:lang(ko),:lang(en)) .slider label svg { display:block }
   .palette,.motion { grid-column:1/-1; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--line) }
   #directions,#colors { flex:1; max-width:71%; min-width:0 }
-  #colors button::before { width:24px; height:24px }
+  #colors button::before { width:clamp(18px,5.4vw,24px); height:clamp(18px,5.4vw,24px) }
   #directions button { padding-inline:3px }
 }
 @media (orientation:landscape) and (max-height:550px) and (min-width:541px) {
@@ -141,8 +154,8 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   input[type=range] { height:32px }
   #directions,#colors { max-width:72%; min-width:0; flex:1 }
   #directions { padding:2px }
-  #colors button::before { width:21px; height:21px }
-  #led,#preview { bottom:7px }
+  #colors button::before { width:18px; height:18px }
+  .effects,#preview { bottom:10px }
 }
 
 .matrix { background:radial-gradient(circle closest-side,#ffffff0b 72%,transparent 94%) center/var(--pitch) var(--pitch) }
@@ -156,20 +169,21 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .palette,.motion { padding-top:5px }
 }
 @media (min-width:1051px) and (max-width:1140px) {
-  #colors, #directions { width:62% }
+  #colors, #directions { width:64% }
+  #colors button::before { width:24px; height:24px }
 }
 
 @media (max-width:360px) {
   .setting>span svg { display:none }
   .slider { font-size:.84rem }
-  #colors button::before { width:22px; height:22px }
+  #colors button::before { width:18px; height:18px }
 }
 @media (orientation:landscape) and (max-height:350px) and (min-width:541px) {
   header { height:44px }
   .controls { gap:0; min-height:calc(100svh - 112px - env(safe-area-inset-bottom)) }
   .editor { margin-top:6px }
   .field,#show { height:46px }
-  #colors button::before { width:19px; height:19px }
+  #colors button::before { width:16px; height:16px }
   .setting { font-size:.84rem }
 }
 </style>
@@ -188,7 +202,17 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
     </header>
     <div id="board" dir="ltr">
       <canvas id="screen" role="img"></canvas>
-      <button id="led" aria-pressed="true" aria-label="LED"><span class="dots"></span>LED</button>
+      <div class="effects">
+        <button id="led" aria-pressed="true" aria-label="LED"><span class="dots"></span>LED</button>
+        <button id="blink" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+          <span data-text="blink">Blink</span>
+        </button>
+        <button id="border" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3" stroke-dasharray="1 3.2" stroke-width="2.5"/><path d="M5 4.5h8"/></svg>
+          <span data-text="border">Chase</span>
+        </button>
+      </div>
       <button id="preview" aria-label="Preview">
         <svg class="play" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z"/></svg>
         <svg class="pause" aria-hidden="true"><path d="M8.5 6v12m7-12v12"/></svg>
@@ -215,7 +239,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <div class="setting slider">
         <label for="size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h8M6 8v11M10 5h12M16 5v14"/></svg><span data-text="size">Text size</span></label>
         <output for="size" id="percent" dir="ltr"></output>
-        <input type="range" id="size" min="25" max="100" step="1" value="75">
+        <input type="range" id="size" min="25" max="100" step="1" value="100">
       </div>
       <div class="setting palette">
         <span id="colorLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19c3.8 0 0-4 2.3-5.6 1.5-1 7.2 1.2 7.2-5.2 0-4.4-4.7-8.2-9.5-8.2Z"/><path stroke-width="3" d="M6.5 12v.1M9 7.5v.1M14 7.2v.1M17.7 10.7v.1"/></svg><span data-text="color">Color</span></span>
@@ -237,6 +261,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <button id="close" aria-label="Close">×</button>
     </form>
     <p data-text="guide"></p>
+    <p data-text="effectsHelp"></p>
     <footer>
       <p data-text="author"></p>
       <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
@@ -293,8 +318,11 @@ const messages = {
     "pause": "Pause",
     "exit": "Tap to exit",
     "led": "LED dots",
-    "colors": "White|Yellow|Red|Pink|Green|Blue",
-    "guide": "Type a message and press Full screen. Tap anywhere or press Esc to return. Choose Still to fit the entire line. Toggle LED for solid letters. Keep the page visible. Your device may still lock or show browser controls."
+    "colors": "Red|Amber|Yellow|Green|Cyan|Blue|Pink|White",
+    "guide": "Type a message and press Full screen. Tap anywhere or press Esc to return. Choose Still to fit the entire line. Toggle LED for solid letters. Keep the page visible. Your device may still lock or show browser controls.",
+    "blink": "Blink",
+    "border": "Chase",
+    "effectsHelp": "Blink gently dims the text. Chase moves lights around the edge. Both also work with Still."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -320,8 +348,11 @@ const messages = {
     "pause": "暫停",
     "exit": "輕點畫面即可返回",
     "led": "LED 點陣",
-    "colors": "白色|黃色|紅色|粉紅色|綠色|藍色",
-    "guide": "輸入文字後按「全螢幕播放」，輕點畫面或按 Esc 返回。選「靜止」會縮小文字，讓整句入鏡。點 LED 可切換實心字。展示時請保持頁面在前景。裝置仍可能鎖定，部分瀏覽器會保留工具列。"
+    "colors": "紅色|琥珀橙|黃色|綠色|青色|藍色|粉紅色|白色",
+    "guide": "輸入文字後按「全螢幕播放」，輕點畫面或按 Esc 返回。選「靜止」會縮小文字，讓整句入鏡。點 LED 可切換實心字。展示時請保持頁面在前景。裝置仍可能鎖定，部分瀏覽器會保留工具列。",
+    "blink": "閃爍",
+    "border": "跑燈",
+    "effectsHelp": "「閃爍」讓文字緩慢明暗交替，「跑燈」讓亮點沿著邊框繞圈。靜止時也能開啟，按暫停可停止預覽。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -347,8 +378,11 @@ const messages = {
     "pause": "暂停",
     "exit": "轻触屏幕返回",
     "led": "LED 点阵",
-    "colors": "白色|黄色|红色|粉色|绿色|蓝色",
-    "guide": "输入文字后按“全屏播放”，轻触屏幕或按 Esc 返回。选“静止”可缩小文字，显示整句。点 LED 切换实心字。请保持页面在前台。设备仍可能锁屏，部分浏览器会保留工具栏。"
+    "colors": "红色|琥珀橙|黄色|绿色|青色|蓝色|粉色|白色",
+    "guide": "输入文字后按“全屏播放”，轻触屏幕或按 Esc 返回。选“静止”可缩小文字，显示整句。点 LED 切换实心字。请保持页面在前台。设备仍可能锁屏，部分浏览器会保留工具栏。",
+    "blink": "闪烁",
+    "border": "跑灯",
+    "effectsHelp": "“闪烁”让文字缓慢明暗交替，“跑灯”让亮点沿着边框绕圈。静止时也能开启。"
   },
   "ja": {
     "name": "日本語",
@@ -374,8 +408,11 @@ const messages = {
     "pause": "一時停止",
     "exit": "タップで戻る",
     "led": "LED ドット",
-    "colors": "白|黄|赤|ピンク|緑|青",
-    "guide": "文字を入力し「全画面表示」を押します。タップまたは Esc で戻ります。「静止」で全文を一行に収め、LED で通常の文字に切り替えられます。ページを開いたままにしてください。画面がロックされたりツールバーが残ったりする場合があります。"
+    "colors": "赤|アンバー|黄|緑|シアン|青|ピンク|白",
+    "guide": "文字を入力し「全画面表示」を押します。タップまたは Esc で戻ります。「静止」で全文を一行に収め、LED で通常の文字に切り替えられます。ページを開いたままにしてください。画面がロックされたりツールバーが残ったりする場合があります。",
+    "blink": "点滅",
+    "border": "周回灯",
+    "effectsHelp": "点滅で文字の明るさがゆっくり変わり、周回灯で画面の縁を光が回ります。静止中も使えます。"
   },
   "ko": {
     "name": "한국어",
@@ -401,8 +438,11 @@ const messages = {
     "pause": "일시 정지",
     "exit": "화면을 눌러 돌아가기",
     "led": "LED 도트",
-    "colors": "흰색|노란색|빨간색|분홍색|녹색|파란색",
-    "guide": "메시지를 입력하고 전체 화면을 누르세요. 화면을 누르거나 Esc 키로 돌아갑니다. 고정을 선택하면 한 줄에 맞춰집니다. LED를 누르면 일반 글자로 전환됩니다. 페이지를 계속 표시하세요. 화면이 잠기거나 도구 모음이 남을 수 있습니다."
+    "colors": "빨간색|호박색|노란색|녹색|청록색|파란색|분홍색|흰색",
+    "guide": "메시지를 입력하고 전체 화면을 누르세요. 화면을 누르거나 Esc 키로 돌아갑니다. 고정을 선택하면 한 줄에 맞춰집니다. LED를 누르면 일반 글자로 전환됩니다. 페이지를 계속 표시하세요. 화면이 잠기거나 도구 모음이 남을 수 있습니다.",
+    "blink": "깜빡임",
+    "border": "테두리",
+    "effectsHelp": "깜빡임은 글자 밝기를 천천히 바꿉니다. 테두리를 켜면 불빛이 가장자리를 따라 돕니다. 고정 상태에서도 사용할 수 있습니다."
   },
   "es": {
     "name": "Español",
@@ -428,8 +468,11 @@ const messages = {
     "pause": "Pausa",
     "exit": "Toca para volver",
     "led": "Puntos LED",
-    "colors": "Blanco|Amarillo|Rojo|Rosa|Verde|Azul",
-    "guide": "Escribe y pulsa Pantalla completa. Toca la pantalla o pulsa Esc para volver. Fijo ajusta el texto a una línea. Desactiva LED para ver letras sólidas. Mantén la página visible. La pantalla podría bloquearse o mostrar la barra del navegador."
+    "colors": "Rojo|Ámbar|Amarillo|Verde|Cian|Azul|Rosa|Blanco",
+    "guide": "Escribe y pulsa Pantalla completa. Toca la pantalla o pulsa Esc para volver. Fijo ajusta el texto a una línea. Desactiva LED para ver letras sólidas. Mantén la página visible. La pantalla podría bloquearse o mostrar la barra del navegador.",
+    "blink": "Parpadeo",
+    "border": "Borde",
+    "effectsHelp": "Parpadeo varía el brillo del texto suavemente. Borde mueve luces por el contorno. Ambos funcionan en modo Fijo."
   },
   "pt": {
     "name": "Português",
@@ -455,8 +498,11 @@ const messages = {
     "pause": "Pausar",
     "exit": "Toque para voltar",
     "led": "Pontos LED",
-    "colors": "Branco|Amarelo|Vermelho|Rosa|Verde|Azul",
-    "guide": "Digite e toque em Tela cheia. Toque na tela ou pressione Esc para voltar. Fixo ajusta tudo em uma linha. Desative LED para letras sólidas. Mantenha a página visível. A tela pode bloquear ou exibir a barra do navegador."
+    "colors": "Vermelho|Âmbar|Amarelo|Verde|Ciano|Azul|Rosa|Branco",
+    "guide": "Digite e toque em Tela cheia. Toque na tela ou pressione Esc para voltar. Fixo ajusta tudo em uma linha. Desative LED para letras sólidas. Mantenha a página visível. A tela pode bloquear ou exibir a barra do navegador.",
+    "blink": "Piscar",
+    "border": "Borda",
+    "effectsHelp": "Piscar varia o brilho do texto suavemente. Borda move luzes pelo contorno. Ambos funcionam no modo Fixo."
   },
   "fr": {
     "name": "Français",
@@ -482,8 +528,11 @@ const messages = {
     "pause": "Pause",
     "exit": "Touchez pour revenir",
     "led": "Points LED",
-    "colors": "Blanc|Jaune|Rouge|Rose|Vert|Bleu",
-    "guide": "Écrivez puis touchez Plein écran. Touchez l’écran ou appuyez sur Échap pour revenir. Fixe ajuste le texte sur une ligne. Désactivez LED pour des lettres pleines. Gardez la page visible. L’écran peut se verrouiller ou afficher la barre du navigateur."
+    "colors": "Rouge|Ambre|Jaune|Vert|Cyan|Bleu|Rose|Blanc",
+    "guide": "Écrivez puis touchez Plein écran. Touchez l’écran ou appuyez sur Échap pour revenir. Fixe ajuste le texte sur une ligne. Désactivez LED pour des lettres pleines. Gardez la page visible. L’écran peut se verrouiller ou afficher la barre du navigateur.",
+    "blink": "Clignoter",
+    "border": "Contour",
+    "effectsHelp": "Clignoter fait varier doucement la luminosité du texte. Contour fait circuler des lumières sur les bords. Les deux fonctionnent en mode Fixe."
   },
   "de": {
     "name": "Deutsch",
@@ -509,8 +558,11 @@ const messages = {
     "pause": "Pause",
     "exit": "Tippen zum Beenden",
     "led": "LED-Punkte",
-    "colors": "Weiß|Gelb|Rot|Rosa|Grün|Blau",
-    "guide": "Text eingeben und Vollbild wählen. Zum Zurückkehren tippen oder Esc drücken. Statisch passt den Text in eine Zeile ein. LED für normale Buchstaben ausschalten. Die Seite sichtbar lassen. Die Bildschirmsperre kann sich aktivieren und die Browserleiste sichtbar bleiben."
+    "colors": "Rot|Bernstein|Gelb|Grün|Cyan|Blau|Rosa|Weiß",
+    "guide": "Text eingeben und Vollbild wählen. Zum Zurückkehren tippen oder Esc drücken. Statisch passt den Text in eine Zeile ein. LED für normale Buchstaben ausschalten. Die Seite sichtbar lassen. Die Bildschirmsperre kann sich aktivieren und die Browserleiste sichtbar bleiben.",
+    "blink": "Blinken",
+    "border": "Lauflicht",
+    "effectsHelp": "Blinken ändert sanft die Helligkeit der Schrift. Lauflicht bewegt Lichtpunkte am Rand entlang. Beides geht auch mit statischem Text."
   },
   "it": {
     "name": "Italiano",
@@ -536,8 +588,11 @@ const messages = {
     "pause": "Pausa",
     "exit": "Tocca per tornare",
     "led": "Punti LED",
-    "colors": "Bianco|Giallo|Rosso|Rosa|Verde|Blu",
-    "guide": "Scrivi e premi Schermo intero. Tocca lo schermo o premi Esc per tornare. Fisso adatta il testo a una riga. Disattiva LED per lettere piene. Tieni la pagina visibile. Lo schermo può bloccarsi o mostrare la barra del browser."
+    "colors": "Rosso|Ambra|Giallo|Verde|Ciano|Blu|Rosa|Bianco",
+    "guide": "Scrivi e premi Schermo intero. Tocca lo schermo o premi Esc per tornare. Fisso adatta il testo a una riga. Disattiva LED per lettere piene. Tieni la pagina visibile. Lo schermo può bloccarsi o mostrare la barra del browser.",
+    "blink": "Lampeggio",
+    "border": "Bordo",
+    "effectsHelp": "Lampeggio varia lentamente la luminosità del testo. Bordo fa scorrere luci lungo il contorno. Entrambi funzionano in modalità Fisso."
   },
   "ru": {
     "name": "Русский",
@@ -563,8 +618,11 @@ const messages = {
     "pause": "Пауза",
     "exit": "Коснитесь для выхода",
     "led": "Точки LED",
-    "colors": "Белый|Жёлтый|Красный|Розовый|Зелёный|Синий",
-    "guide": "Введите текст и нажмите «На весь экран». Для возврата коснитесь экрана или нажмите Esc. «Стоп» уместит текст в одну строку. Отключите LED для сплошных букв. Не сворачивайте страницу. Возможна блокировка экрана или показ панели браузера."
+    "colors": "Красный|Янтарный|Жёлтый|Зелёный|Голубой|Синий|Розовый|Белый",
+    "guide": "Введите текст и нажмите «На весь экран». Для возврата коснитесь экрана или нажмите Esc. «Стоп» уместит текст в одну строку. Отключите LED для сплошных букв. Не сворачивайте страницу. Возможна блокировка экрана или показ панели браузера.",
+    "blink": "Мигание",
+    "border": "Рамка",
+    "effectsHelp": "«Мигание» плавно меняет яркость текста. «Рамка» запускает огни по краям. Оба эффекта работают и в режиме «Стоп»."
   },
   "tr": {
     "name": "Türkçe",
@@ -590,8 +648,11 @@ const messages = {
     "pause": "Duraklat",
     "exit": "Dönmek için dokunun",
     "led": "LED noktalar",
-    "colors": "Beyaz|Sarı|Kırmızı|Pembe|Yeşil|Mavi",
-    "guide": "Mesajı yazıp Tam ekran’a basın. Dönmek için ekrana dokunun veya Esc’ye basın. Sabit, yazıyı tek satıra sığdırır. Düz harfler için LED’i kapatın. Sayfayı görünür tutun. Ekran kilitlenebilir veya tarayıcı çubuğu görünebilir."
+    "colors": "Kırmızı|Kehribar|Sarı|Yeşil|Camgöbeği|Mavi|Pembe|Beyaz",
+    "guide": "Mesajı yazıp Tam ekran’a basın. Dönmek için ekrana dokunun veya Esc’ye basın. Sabit, yazıyı tek satıra sığdırır. Düz harfler için LED’i kapatın. Sayfayı görünür tutun. Ekran kilitlenebilir veya tarayıcı çubuğu görünebilir.",
+    "blink": "Yanıp sön",
+    "border": "Çerçeve",
+    "effectsHelp": "Yanıp sön yazının parlaklığını yavaşça değiştirir. Çerçeve ışıkları kenarlarda dolaştırır. İkisi de sabit yazıyla çalışır."
   },
   "ar": {
     "name": "العربية",
@@ -617,8 +678,11 @@ const messages = {
     "pause": "إيقاف مؤقت",
     "exit": "المس للعودة",
     "led": "نقاط LED",
-    "colors": "أبيض|أصفر|أحمر|وردي|أخضر|أزرق",
-    "guide": "اكتب رسالة واضغط على ملء الشاشة. المس الشاشة أو اضغط على Esc للعودة. اختر ثابت لعرض النص في سطر واحد. أوقف LED لعرض حروف متصلة بلا نقاط. أبقِ الصفحة ظاهرة. قد تُقفل الشاشة أو يظهر شريط المتصفح."
+    "colors": "أحمر|كهرماني|أصفر|أخضر|سماوي|أزرق|وردي|أبيض",
+    "guide": "اكتب رسالة واضغط على ملء الشاشة. المس الشاشة أو اضغط على Esc للعودة. اختر ثابت لعرض النص في سطر واحد. أوقف LED لعرض حروف متصلة بلا نقاط. أبقِ الصفحة ظاهرة. قد تُقفل الشاشة أو يظهر شريط المتصفح.",
+    "blink": "وميض",
+    "border": "إطار",
+    "effectsHelp": "يغيّر الوميض سطوع النص برفق وتدور أضواء الإطار حول الحواف. يعمل التأثيران مع النص الثابت أيضًا."
   },
   "hi": {
     "name": "हिन्दी",
@@ -644,8 +708,11 @@ const messages = {
     "pause": "रोकें",
     "exit": "लौटने के लिए टैप करें",
     "led": "LED बिंदु",
-    "colors": "सफ़ेद|पीला|लाल|गुलाबी|हरा|नीला",
-    "guide": "संदेश लिखकर पूरी स्क्रीन दबाएँ। लौटने के लिए स्क्रीन पर टैप करें या Esc दबाएँ। स्थिर से पूरा संदेश एक पंक्ति में दिखता है। सामान्य अक्षरों के लिए LED बंद करें। पेज खुला रखें। स्क्रीन लॉक हो सकती है या ब्राउज़र की पट्टी दिख सकती है।"
+    "colors": "लाल|अंबर|पीला|हरा|आसमानी|नीला|गुलाबी|सफ़ेद",
+    "guide": "संदेश लिखकर पूरी स्क्रीन दबाएँ। लौटने के लिए स्क्रीन पर टैप करें या Esc दबाएँ। स्थिर से पूरा संदेश एक पंक्ति में दिखता है। सामान्य अक्षरों के लिए LED बंद करें। पेज खुला रखें। स्क्रीन लॉक हो सकती है या ब्राउज़र की पट्टी दिख सकती है।",
+    "blink": "झिलमिल",
+    "border": "किनारा",
+    "effectsHelp": "झिलमिल से अक्षरों की चमक धीरे बदलती है। किनारा चुनने पर रोशनी चारों ओर घूमती है। दोनों प्रभाव स्थिर संदेश पर भी काम करते हैं।"
   },
   "bn": {
     "name": "বাংলা",
@@ -671,8 +738,11 @@ const messages = {
     "pause": "বিরতি",
     "exit": "ফিরতে ট্যাপ করুন",
     "led": "LED বিন্দু",
-    "colors": "সাদা|হলুদ|লাল|গোলাপি|সবুজ|নীল",
-    "guide": "বার্তা লিখে পূর্ণ পর্দা চাপুন। ফিরতে পর্দায় ট্যাপ করুন বা Esc চাপুন। স্থির বেছে নিলে পুরো বার্তা এক লাইনে দেখা যায়। সাধারণ অক্ষরের জন্য LED বন্ধ করুন। পৃষ্ঠাটি খোলা রাখুন। পর্দা লক হতে পারে বা ব্রাউজারের বার দেখা যেতে পারে।"
+    "colors": "লাল|অ্যাম্বার|হলুদ|সবুজ|আকাশি|নীল|গোলাপি|সাদা",
+    "guide": "বার্তা লিখে পূর্ণ পর্দা চাপুন। ফিরতে পর্দায় ট্যাপ করুন বা Esc চাপুন। স্থির বেছে নিলে পুরো বার্তা এক লাইনে দেখা যায়। সাধারণ অক্ষরের জন্য LED বন্ধ করুন। পৃষ্ঠাটি খোলা রাখুন। পর্দা লক হতে পারে বা ব্রাউজারের বার দেখা যেতে পারে।",
+    "blink": "ঝলক",
+    "border": "সীমানা",
+    "effectsHelp": "ঝলক লেখার উজ্জ্বলতা ধীরে বদলায়। সীমানা বেছে নিলে চারপাশে আলো ঘোরে। স্থির লেখাতেও দুটোই কাজ করে।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -698,8 +768,11 @@ const messages = {
     "pause": "Jeda",
     "exit": "Ketuk untuk kembali",
     "led": "Titik LED",
-    "colors": "Putih|Kuning|Merah|Merah muda|Hijau|Biru",
-    "guide": "Tulis pesan lalu tekan Layar penuh. Ketuk layar atau tekan Esc untuk kembali. Pilih Diam agar teks muat dalam satu baris. Matikan LED untuk huruf biasa. Biarkan halaman terlihat. Layar bisa terkunci atau bilah peramban tetap terlihat."
+    "colors": "Merah|Kuning jingga|Kuning|Hijau|Sian|Biru|Merah muda|Putih",
+    "guide": "Tulis pesan lalu tekan Layar penuh. Ketuk layar atau tekan Esc untuk kembali. Pilih Diam agar teks muat dalam satu baris. Matikan LED untuk huruf biasa. Biarkan halaman terlihat. Layar bisa terkunci atau bilah peramban tetap terlihat.",
+    "blink": "Kedip",
+    "border": "Bingkai",
+    "effectsHelp": "Kedip mengubah kecerahan teks perlahan. Bingkai membuat lampu berputar di tepi layar. Keduanya juga berfungsi dalam mode Diam."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -725,8 +798,11 @@ const messages = {
     "pause": "Tạm dừng",
     "exit": "Chạm để quay lại",
     "led": "Chấm LED",
-    "colors": "Trắng|Vàng|Đỏ|Hồng|Xanh lá|Xanh dương",
-    "guide": "Nhập tin rồi nhấn Toàn màn hình. Chạm vào màn hình hoặc nhấn Esc để quay lại. Chọn Đứng yên để vừa một dòng. Tắt LED để dùng chữ thường nét liền. Giữ trang hiển thị. Màn hình vẫn có thể bị khóa hoặc hiện thanh trình duyệt."
+    "colors": "Đỏ|Hổ phách|Vàng|Xanh lá|Xanh lơ|Xanh dương|Hồng|Trắng",
+    "guide": "Nhập tin rồi nhấn Toàn màn hình. Chạm vào màn hình hoặc nhấn Esc để quay lại. Chọn Đứng yên để vừa một dòng. Tắt LED để dùng chữ thường nét liền. Giữ trang hiển thị. Màn hình vẫn có thể bị khóa hoặc hiện thanh trình duyệt.",
+    "blink": "Nhấp nháy",
+    "border": "Viền",
+    "effectsHelp": "Nhấp nháy thay đổi độ sáng chữ từ từ. Viền cho đèn chạy quanh màn hình. Cả hai đều dùng được khi chữ đứng yên."
   },
   "th": {
     "name": "ไทย",
@@ -752,8 +828,11 @@ const messages = {
     "pause": "หยุดชั่วคราว",
     "exit": "แตะเพื่อกลับ",
     "led": "จุด LED",
-    "colors": "ขาว|เหลือง|แดง|ชมพู|เขียว|น้ำเงิน",
-    "guide": "พิมพ์ข้อความแล้วกดเต็มหน้าจอ แตะหน้าจอหรือกด Esc เพื่อกลับ เลือกนิ่งเพื่อให้ข้อความพอดีหนึ่งบรรทัด ปิด LED เพื่อแสดงตัวอักษรปกติ เปิดหน้านี้ค้างไว้ หน้าจออาจล็อกหรือยังแสดงแถบเบราว์เซอร์"
+    "colors": "แดง|สีอำพัน|เหลือง|เขียว|สีฟ้าอมเขียว|น้ำเงิน|ชมพู|ขาว",
+    "guide": "พิมพ์ข้อความแล้วกดเต็มหน้าจอ แตะหน้าจอหรือกด Esc เพื่อกลับ เลือกนิ่งเพื่อให้ข้อความพอดีหนึ่งบรรทัด ปิด LED เพื่อแสดงตัวอักษรปกติ เปิดหน้านี้ค้างไว้ หน้าจออาจล็อกหรือยังแสดงแถบเบราว์เซอร์",
+    "blink": "กะพริบ",
+    "border": "ไฟวิ่ง",
+    "effectsHelp": "กะพริบจะปรับความสว่างตัวอักษรช้า ๆ ส่วนไฟวิ่งจะทำให้แสงวิ่งรอบขอบจอ ใช้ได้ทั้งสองแบบแม้ข้อความอยู่นิ่ง"
   }
 };
 
@@ -778,15 +857,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-// Distances are in CSS pixels. Speed scales with the type so larger screens
-// keep roughly the same reading pace. A short sign rests in the center first.
-function layout(width, height, units, percent, still, presenting) {
-  const available = presenting ? height : Math.max(72, height - 96);
-  // Fit a short phrase at the default setting. Keep longer previews legible
-  // by showing the leading part rather than shrinking the whole line.
-  const preview = width * 1.18 / Math.max(3, Math.min(units, 8));
-  const limit = Math.min(available / 1.22, presenting ? width * .62 : preview);
-  const font = Math.min(limit * percent / 100, still ? width * .93 / units : Infinity);
+// Size the visible ink, not the font's em box. The width guard keeps a
+// complete character legible in portrait. Still mode must fit the whole line.
+function layout(width, height, units, percent, still, presenting, inkHeight = 1) {
+  const preview = width * .89 / Math.max(3, Math.min(units, 8));
+  const available = presenting ? height : Math.max(40, height - 104);
+  const heightLimit = available * .94 / Math.max(.58, inkHeight);
+  const limit = presenting ? Math.min(heightLimit, width * .94) : Math.min(heightLimit, preview);
+  const font = Math.min(limit, still ? width * .93 / units : Infinity) * percent / 100;
   const length = units * font;
   const gap = Math.min(width * .55, Math.max(font * 1.2, width * .24));
   return {font, length, repeat:Math.max(width, length + gap)};
@@ -805,17 +883,38 @@ function advance(x, distance, direction, width, length, repeat) {
   return x;
 }
 
+// A slow dip in brightness keeps the letters readable throughout the cycle.
+function brightness(seconds) {
+  return .66 + .34 * Math.cos(seconds * 2 * Math.PI / 1.6);
+}
+
+// Fixed bulbs, with three soft tails traveling clockwise. Space each side
+// independently so each corner has exactly one bulb on any aspect ratio.
+function borderLights(width, height) {
+  const radius = Math.max(1.7, Math.min(width, height) * .009);
+  const inset = radius * 2.5;
+  const w = width - 2 * inset, h = height - 2 * inset;
+  const nx = Math.max(1, Math.round(w / (radius * 3.8)));
+  const ny = Math.max(1, Math.round(h / (radius * 3.8)));
+  const bulbs = [];
+  for (let i=0; i<nx; i++) bulbs.push([inset + w*i/nx, inset]);
+  for (let i=0; i<ny; i++) bulbs.push([width-inset, inset + h*i/ny]);
+  for (let i=0; i<nx; i++) bulbs.push([width-inset - w*i/nx, height-inset]);
+  for (let i=0; i<ny; i++) bulbs.push([inset, height-inset - h*i/ny]);
+  return {radius, bulbs, margin:Math.ceil(radius * 4.8)};
+}
+
 function createSign(canvas) {
   const ctx = canvas.getContext('2d');
   const sample = document.createElement('canvas');
   const pen = sample.getContext('2d', {willReadFrequently:true});
   const type = size => 'bold ' + size + 'px Arial, system-ui, sans-serif';
   let state, width, height, font, length, repeat, offset, last, frame, baseline;
-  let sprite;
+  let sprite, rim, elapsed = 0;
 
-  // Rasterize the message only when its content or appearance changes.
-  // The small mask keeps long text within mobile canvas size limits.
-  function dots() {
+  // Store lit positions only. Measure the actual rows that survive sampling
+  // so the low-resolution mask and the full-size type have the same bounds.
+  function dots(inkHeight) {
     const dense = /[\u3000-\u9fff\uac00-\ud7af]/u.test(state.text);
     const rows = Math.min(dense ? 44 : 32, Math.floor(font / 1.85));
     if (rows < 12) return;
@@ -828,17 +927,25 @@ function createSign(canvas) {
     pen.direction = state.rtl ? 'rtl' : 'ltr';
     pen.fillText(state.text, cols / 2, rows + baseline * rows / font, cols - 3);
     const pixels = pen.getImageData(0, 0, cols, rows * 2).data;
-    // Store lit positions, not a screen-sized copy of the whole message.
-    const pitch = font / rows;
+    let top = rows*2, bottom = -1;
     const lights = [];
     for (let x=0; x<cols; x++) {
       const column = [];
       for (let y=0; y<rows*2; y++) {
-        if (pixels[(y * cols + x) * 4 + 3] > 95) column.push((y + .5 - rows) * pitch);
+        if (pixels[(y * cols + x) * 4 + 3] <= 95) continue;
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+        column.push(y);
       }
       lights.push(column);
     }
-    return {lights, pitch};
+    if (bottom < top) return;
+    const pitch = font / rows;
+    const stepY = inkHeight * font / (bottom - top + 1);
+    for (const column of lights) {
+      for (let i=0; i<column.length; i++) column[i] = (column[i] - (bottom + top)/2) * stepY;
+    }
+    return {lights, pitch, radius:Math.min(pitch,stepY) * .44};
   }
 
   function paint(x) {
@@ -847,32 +954,65 @@ function createSign(canvas) {
       ctx.fillText(state.text, mid, height / 2 + baseline, length);
       return;
     }
-    const {lights, pitch} = sprite;
+    const {lights, pitch, radius} = sprite;
     const origin = mid - (lights.length - 1) * pitch / 2;
     ctx.beginPath();
     for (let i=Math.max(0,Math.floor(-origin/pitch)); i<lights.length; i++) {
       const px = origin + i * pitch;
       if (px > width + pitch) break;
       for (const dy of lights[i]) {
-        ctx.moveTo(px + pitch * .424, height / 2 + dy);
-        ctx.arc(px, height / 2 + dy, pitch * .424, 0, Math.PI * 2);
+        ctx.moveTo(px + radius, height / 2 + dy);
+        ctx.arc(px, height / 2 + dy, radius, 0, Math.PI * 2);
       }
     }
     ctx.fill();
   }
 
+  function drawBorder() {
+    const {radius, bulbs} = rim;
+    ctx.save();
+    for (let i=0; i<bulbs.length; i++) {
+      const [x,y] = bulbs[i];
+      const phase = (3 + elapsed / 2 - i * 3 / bulbs.length) % 1;
+      const glow = Math.exp(-phase * 5);
+      ctx.globalAlpha = .22 + .78 * glow;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      if (glow > .2) {
+        ctx.globalAlpha = .22 * glow;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 1.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function draw() {
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!state.text) return;
+    ctx.save();
+    if (rim) {
+      drawBorder();
+      ctx.translate(rim.margin, rim.margin);
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.clip();
+    }
+    if (!state.presenting) ctx.translate(0, -12);
+    if (state.blink) ctx.globalAlpha = brightness(elapsed);
     paint(offset);
     if (offset + repeat < width) paint(offset + repeat);
     if (offset - repeat + length > 0) paint(offset - repeat);
+    ctx.restore();
   }
 
   function tick(time) {
     const seconds = last ? Math.min(100, time - last) / 1000 : 0;
     last = time;
-    const distance = font * 1.45 * state.speed * seconds;
+    elapsed += seconds;
+    const distance = Math.min(font * 1.45, width * .5) * state.speed * seconds;
     offset = advance(offset, distance, state.direction, width, length, repeat);
     draw();
     frame = requestAnimationFrame(tick);
@@ -882,30 +1022,38 @@ function createSign(canvas) {
     cancelAnimationFrame(frame);
     last = 0;
     state.speed = speed;
-    if (running && state.text && state.direction !== 'still' && !document.hidden)
+    if (running && state.text && !document.hidden && (state.direction !== 'still' || state.blink || rim)) {
       frame = requestAnimationFrame(tick);
+    } else if (state.blink) {
+      elapsed = 0;
+      draw();
+    }
   }
 
   function render(options) {
     state = options;
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio || 1, 3, 4096/width, 4096/height);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
+    elapsed = 0;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const scale = Math.min(devicePixelRatio || 1, 3, 4096/w, 4096/h);
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
     ctx.scale(scale, scale);
+    rim = state.border && w > 32 && h > 32 ? borderLights(w,h) : null;
+    width = w - 2 * (rim?.margin || 0);
+    height = h - 2 * (rim?.margin || 0);
     ctx.font = type(100);
     ctx.direction = state.rtl ? 'rtl' : 'ltr';
     ctx.textAlign = 'center';
     const m = ctx.measureText(state.text || 'A');
     const units = Math.max(.1, m.width / 100);
+    const inkHeight = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100 || 1;
     const still = state.direction === 'still';
-    ({font, length, repeat} = layout(width, height, units, state.size, still, state.presenting));
+    ({font, length, repeat} = layout(width, height, units, state.size, still, state.presenting, inkHeight));
     baseline = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) * font / 200;
     offset = startPosition(width, length, state.direction);
     ctx.font = type(font);
     ctx.fillStyle = state.color;
-    sprite = state.led && state.text && dots();
+    sprite = state.led && state.text && dots(inkHeight);
     const pitch = sprite ? sprite.pitch : 0;
     canvas.style.setProperty('--pitch', pitch + 'px');
     canvas.classList.toggle('matrix', !!pitch);
@@ -916,7 +1064,7 @@ function createSign(canvas) {
   return {render,play};
 }
 
-if (typeof module !== 'undefined') module.exports = {layout,startPosition,advance};
+if (typeof module !== 'undefined') module.exports = {layout,startPosition,advance,brightness,borderLights};
 </script>
 <script>
 'use strict';
@@ -930,11 +1078,12 @@ const speed = el('speed');
 const size = el('size');
 const board = el('board');
 const sign = createSign(el('screen'));
-const palette = ['#ffffff','#ffca36','#ff635e','#ff87c4','#66db93','#65baff'];
+const palette = ['#ff2720','#ff9200','#ffed00','#00fa55','#00edff','#3374ff','#ff20ab','#ffffff'];
 const directions = ['left','still','right'];
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-let t, color = 1, direction = 'left', led = true, running = false, presenting = false;
+let t, color = 0, direction = 'left', led = true, running = false, presenting = false;
+let blink = false, border = false;
 let wakeLock;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -955,9 +1104,11 @@ function controls() {
   for (const id of directions) el(id).setAttribute('aria-pressed', id === direction);
   [...el('colors').children].forEach((button,i) => button.setAttribute('aria-pressed', i === color));
   el('led').setAttribute('aria-pressed', led);
+  el('blink').setAttribute('aria-pressed', blink);
+  el('border').setAttribute('aria-pressed', border);
   el('preview').setAttribute('aria-pressed', running);
   el('preview').setAttribute('aria-label', running ? t.pause : t.preview);
-  el('preview').disabled = still || empty;
+  el('preview').disabled = (still && !blink && !border) || empty;
   el('clear').disabled = !message.value;
   el('show').disabled = empty;
   el('screen').setAttribute('aria-label', message.value || t.message);
@@ -971,7 +1122,7 @@ function render() {
   controls();
   sign.render({
     text:message.value.trim(), rtl:getComputedStyle(message).direction === 'rtl',
-    direction, color:palette[color], led, size:Number(size.value), speed:speed.value / 100,
+    direction, color:palette[color], led, blink, border, size:Number(size.value), speed:speed.value / 100,
     presenting, running:(presenting || running) && !dialog.open
   });
 }
@@ -985,10 +1136,19 @@ palette.forEach((ink,i) => {
 });
 for (const id of directions) el(id).onclick = () => {
   direction = id;
-  running = id !== 'still' && !!message.value.trim();
+  running = (id !== 'still' || blink || border) && !!message.value.trim();
   render();
 };
 el('led').onclick = () => { led = !led; render(); };
+function toggleEffect(id) {
+  if (id === 'blink') blink = !blink;
+  else border = !border;
+  if (blink || border) running = !!message.value.trim();
+  else if (direction === 'still') running = false;
+  render();
+}
+el('blink').onclick = () => toggleEffect('blink');
+el('border').onclick = () => toggleEffect('border');
 el('preview').onclick = () => { running = !running; controls(); animate(); };
 speed.oninput = () => { controls(); animate(); };
 size.oninput = render;
@@ -1056,6 +1216,10 @@ function translate() {
     el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   message.placeholder = t.message;
+  for (const id of ['blink','border']) {
+    el(id).setAttribute('aria-label', t[id]);
+    el(id).title = t[id];
+  }
   const names = t.colors.split('|');
   [...el('colors').children].forEach((button,i) => button.setAttribute('aria-label', names[i]));
   render();

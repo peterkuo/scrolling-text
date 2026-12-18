@@ -9,11 +9,12 @@ const speed = el('speed');
 const size = el('size');
 const board = el('board');
 const sign = createSign(el('screen'));
-const palette = ['#ffffff','#ffca36','#ff635e','#ff87c4','#66db93','#65baff'];
+const palette = ['#ff2720','#ff9200','#ffed00','#00fa55','#00edff','#3374ff','#ff20ab','#ffffff'];
 const directions = ['left','still','right'];
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-let t, color = 1, direction = 'left', led = true, running = false, presenting = false;
+let t, color = 0, direction = 'left', led = true, running = false, presenting = false;
+let blink = false, border = false;
 let wakeLock;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -34,9 +35,11 @@ function controls() {
   for (const id of directions) el(id).setAttribute('aria-pressed', id === direction);
   [...el('colors').children].forEach((button,i) => button.setAttribute('aria-pressed', i === color));
   el('led').setAttribute('aria-pressed', led);
+  el('blink').setAttribute('aria-pressed', blink);
+  el('border').setAttribute('aria-pressed', border);
   el('preview').setAttribute('aria-pressed', running);
   el('preview').setAttribute('aria-label', running ? t.pause : t.preview);
-  el('preview').disabled = still || empty;
+  el('preview').disabled = (still && !blink && !border) || empty;
   el('clear').disabled = !message.value;
   el('show').disabled = empty;
   el('screen').setAttribute('aria-label', message.value || t.message);
@@ -50,7 +53,7 @@ function render() {
   controls();
   sign.render({
     text:message.value.trim(), rtl:getComputedStyle(message).direction === 'rtl',
-    direction, color:palette[color], led, size:Number(size.value), speed:speed.value / 100,
+    direction, color:palette[color], led, blink, border, size:Number(size.value), speed:speed.value / 100,
     presenting, running:(presenting || running) && !dialog.open
   });
 }
@@ -64,10 +67,19 @@ palette.forEach((ink,i) => {
 });
 for (const id of directions) el(id).onclick = () => {
   direction = id;
-  running = id !== 'still' && !!message.value.trim();
+  running = (id !== 'still' || blink || border) && !!message.value.trim();
   render();
 };
 el('led').onclick = () => { led = !led; render(); };
+function toggleEffect(id) {
+  if (id === 'blink') blink = !blink;
+  else border = !border;
+  if (blink || border) running = !!message.value.trim();
+  else if (direction === 'still') running = false;
+  render();
+}
+el('blink').onclick = () => toggleEffect('blink');
+el('border').onclick = () => toggleEffect('border');
 el('preview').onclick = () => { running = !running; controls(); animate(); };
 speed.oninput = () => { controls(); animate(); };
 size.oninput = render;
@@ -135,6 +147,10 @@ function translate() {
     el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   message.placeholder = t.message;
+  for (const id of ['blink','border']) {
+    el(id).setAttribute('aria-label', t[id]);
+    el(id).title = t[id];
+  }
   const names = t.colors.split('|');
   [...el('colors').children].forEach((button,i) => button.setAttribute('aria-label', names[i]));
   render();

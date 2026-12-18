@@ -8,9 +8,10 @@ Turn an iPhone, iPad, Android phone or Android tablet into a scrolling sign or a
 
 1. Replace the sample text. Tap the small play button to check motion in the preview.
 2. Choose a color, size and speed. The arrows set the direction of travel. **Still** fits the message on one line. Use a short phrase for the largest lettering. Tap **LED** to switch between dots and solid text.
-3. Tap **Full screen** or press Enter in the text field. Tap anywhere or press Esc to edit again. Rotate your device for more space.
+3. Optionally turn on **Blink** for a slow change in text brightness or **Chase** for lights that travel around the border. Both effects work with stationary text. Pause the preview to stop the effects.
+4. Tap **Full screen** or press Enter in the text field. Tap anywhere or press Esc to edit again. Rotate your device for more space.
 
-Keep the page visible. Some browsers retain their toolbars, and the device can lock even when the app requests a screen wake lock. The preview favors readability. In full screen, the text scales to the available space. Very small lettering uses solid type. Emoji and available glyphs depend on the device.
+Keep the page visible. Some browsers retain their toolbars, and the device can lock even when the app requests a screen wake lock. The preview favors readability. Full screen starts at 100% text size. In landscape the app measures the visible letters to fill most of the screen height. Still mode keeps the entire message visible. Choose from eight LED colors, starting with red. Very small lettering uses solid type. Emoji and available glyphs depend on the device.
 
 ## Languages and privacy
 
@@ -32,10 +33,10 @@ Use Node.js 22.15+ or 24+ and Git. Run from the repository root.
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 43172
+node tools/preview.mjs 43183
 ```
 
-Open [the local preview](http://127.0.0.1:43172/). Change the port for a fresh service worker cache. To regenerate the original app icons, run `node tools/icons.mjs`. Rebuild and commit `offline.html` after changing any embedded source, translation, version or license.
+Open [the local preview](http://127.0.0.1:43183/). Change the port for a fresh service worker cache. To regenerate the original app icons, run `node tools/icons.mjs`. Rebuild and commit `offline.html` after changing any embedded source, translation, version or license.
 
 GitHub Pages serves the root of `main` in [peterkuo/webScrollingText](https://github.com/peterkuo/webScrollingText). For an authorized release, run `node tools/publish.mjs` from a clean `main`. Check the Pages deployment, live version, behavior and offline download separately.
 
