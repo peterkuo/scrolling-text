@@ -1,6 +1,6 @@
 # webScrollingText
 
-[Open the standalone HTML file](./offline.html) in a browser after downloading it. A hosted site is pending.
+**[Open webScrollingText](https://peterkuo.github.io/webScrollingText/)**
 
 Turn an iPhone, iPad, Android phone or Android tablet into a scrolling sign or a stationary placard. Desktop browsers work too. No account or runtime dependencies are required.
 
@@ -14,7 +14,9 @@ Keep the page visible. Some browsers retain their toolbars, and the device can l
 
 ## Languages and privacy
 
-Select the globe for 18 interface languages. Automatic uses the browser’s primary language, falling back to English if unsupported. A link such as `?lang=zh-TW` overrides the saved language for that visit. Only your language choice is stored by the app. Messages and display settings stay in memory. The app does not transmit your text or include it in downloads. Analytics are disabled.
+Select the globe for 18 interface languages. Automatic uses the browser’s primary language, falling back to English if unsupported. A link such as `?lang=zh-TW` overrides the saved language for that visit. Only your language choice is stored by the app. Messages and display settings stay in memory. The app does not transmit your text or include it in downloads. Analytics are disabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+
+[English](https://peterkuo.github.io/webScrollingText/?lang=en) · [繁體中文](https://peterkuo.github.io/webScrollingText/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webScrollingText/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webScrollingText/?lang=ja) · [한국어](https://peterkuo.github.io/webScrollingText/?lang=ko) · [Español](https://peterkuo.github.io/webScrollingText/?lang=es) · [Português](https://peterkuo.github.io/webScrollingText/?lang=pt) · [Français](https://peterkuo.github.io/webScrollingText/?lang=fr) · [Deutsch](https://peterkuo.github.io/webScrollingText/?lang=de) · [Italiano](https://peterkuo.github.io/webScrollingText/?lang=it) · [Русский](https://peterkuo.github.io/webScrollingText/?lang=ru) · [Türkçe](https://peterkuo.github.io/webScrollingText/?lang=tr) · [العربية](https://peterkuo.github.io/webScrollingText/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webScrollingText/?lang=hi) · [বাংলা](https://peterkuo.github.io/webScrollingText/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webScrollingText/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webScrollingText/?lang=vi) · [ไทย](https://peterkuo.github.io/webScrollingText/?lang=th)
 
 ## Offline use
 
@@ -35,7 +37,7 @@ node tools/preview.mjs 43172
 
 Open [the local preview](http://127.0.0.1:43172/). Change the port for a fresh service worker cache. To regenerate the original app icons, run `node tools/icons.mjs`. Rebuild and commit `offline.html` after changing any embedded source, translation, version or license.
 
-After release authorization and confirmation of the destination, run `node tools/publish.mjs` from a clean `main` with the confirmed `origin`. Check the Pages deployment, live version, behavior and offline download separately.
+GitHub Pages serves the root of `main` in [peterkuo/webScrollingText](https://github.com/peterkuo/webScrollingText). For an authorized release, run `node tools/publish.mjs` from a clean `main`. Check the Pages deployment, live version, behavior and offline download separately.
 
 ## Author and license
 

@@ -100,3 +100,15 @@ test('language controls and color names cover the whole interface', () => {
   assert.equal(detectLanguage(['zh-MO']),'zh-TW');
   assert.equal(detectLanguage(['zh-SG']),'zh-CN');
 });
+
+test('public URLs cover the automatic entry and all language links', () => {
+  const base = 'https://peterkuo.github.io/webScrollingText/';
+  const expected = [['x-default',base], ...Object.keys(messages).map(lang => [lang,base+'?lang='+lang])];
+  const html = read('index.html');
+  assert.ok(html.includes('<link rel="canonical" href="'+base+'">'));
+  const alternates = [...html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
+  assert.deepEqual(alternates.map(m => m.slice(1)), expected);
+  const entries = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
+  assert.deepEqual(entries.map(m => m[1]), expected.map(([,url]) => url));
+  for (const [,url] of expected) assert.ok(read('README.md').includes('('+url+')'));
+});

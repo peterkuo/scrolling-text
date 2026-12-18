@@ -10,4 +10,8 @@
 
 執行時無外部套件、字型服務、統計或第三方素材下載。開發環境的 Edge、Playwright 和 Node.js 未隨網站或單檔散布。訊息留在頁面記憶體中，下載使用靜態建置檔。語言選擇存於本機。
 
-正式發布前仍需查核產品名稱、智慧局同名商標線索（02553111、02520391）、GitHub Pages 服務條款與實際部署隱私資訊。若加入其他服務、素材或追蹤，先更新本清單。
+## 首次發布查核
+
+2026-12-18 在[智慧局商標檢索系統](https://cloud.tipo.gov.tw/S282/S282WV1/)查詢 webScrollingText 文字近似，系統提示字串較長且查無相關資訊。以申請案號 114053136、114053138 查到「TaiOne 設計字」註冊號 [02553111](https://www.findcompany.com.tw/trademark/02553111_114053136)（009、020）和 [02520391](https://www.taiwansee.com/trademarks/02520391)（042），專用期限分別至 2036-08-15 和 2036-03-15。第 9 類含電子佈告牌及軟體。此專案只以 webScrollingText 顯示產品名稱，圖示為自製雙箭頭，未使用該設計字或暗示背書。TaiOne 限純文字作者署名、寄語和授權。以上為初查，未作法律判定。
+
+已核對 [GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)與[資料收集說明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)。本站為免費靜態工具，無帳號、交易或資料上傳。GitHub 主機為安全用途記錄訪客 IP，README 已說明。若加入其他服務、素材或追蹤，先更新本清單。
