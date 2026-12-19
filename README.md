@@ -6,6 +6,10 @@ Browser tabs check for a newer release each time you open or reload the page. In
 
 Turn an iPhone, iPad, Android phone or Android tablet into a scrolling sign or a stationary placard. Desktop browsers work too. No account or installation is required.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webScrollingText/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Show a message
 
 1. Replace the sample text. Tap the small play button to check motion in the preview.
@@ -29,7 +33,7 @@ Some browsers restrict cameras or direct connections. Guest Wi-Fi and hotspots m
 
 ## Languages and privacy
 
-Select the globe for 18 interface languages. Automatic uses the browser’s primary language, falling back to English if unsupported. A link such as `?lang=zh-TW` overrides the saved language for that visit. Only your language choice is stored by the app. Local messages and settings stay in memory and are excluded from downloads. Invites embed them in the URL fragment. Anyone with the link can read them. The app clears the fragment after loading, but browsers, clipboards and scanners can retain copies. Live pairing exchanges connection details and sends Wall updates directly to peers. Share codes only with people you trust. Camera frames are decoded on the device. No signaling or relay service is used. Analytics are disabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+Select the globe for 18 interface languages. Automatic uses the browser’s primary language, falling back to English if unsupported. A link such as `?lang=zh-TW` overrides the saved language for that visit. Only your language choice is stored by the app. Local messages and settings stay in memory and are excluded from downloads. Invites embed them in the URL fragment. Anyone with the link can read them. The app clears the fragment after loading, but browsers, clipboards and scanners can retain copies. Live pairing exchanges connection details and sends Wall updates directly to peers. Share codes only with people you trust. Camera frames are decoded on the device. No signaling or relay service is used.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 [English](https://peterkuo.github.io/webScrollingText/?lang=en) · [繁體中文](https://peterkuo.github.io/webScrollingText/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webScrollingText/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webScrollingText/?lang=ja) · [한국어](https://peterkuo.github.io/webScrollingText/?lang=ko) · [Español](https://peterkuo.github.io/webScrollingText/?lang=es) · [Português](https://peterkuo.github.io/webScrollingText/?lang=pt) · [Français](https://peterkuo.github.io/webScrollingText/?lang=fr) · [Deutsch](https://peterkuo.github.io/webScrollingText/?lang=de) · [Italiano](https://peterkuo.github.io/webScrollingText/?lang=it) · [Русский](https://peterkuo.github.io/webScrollingText/?lang=ru) · [Türkçe](https://peterkuo.github.io/webScrollingText/?lang=tr) · [العربية](https://peterkuo.github.io/webScrollingText/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webScrollingText/?lang=hi) · [বাংলা](https://peterkuo.github.io/webScrollingText/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webScrollingText/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webScrollingText/?lang=vi) · [ไทย](https://peterkuo.github.io/webScrollingText/?lang=th)
 
