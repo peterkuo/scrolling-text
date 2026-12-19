@@ -2,7 +2,7 @@
 
 **[Open webScrollingText](https://peterkuo.github.io/webScrollingText/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
 
-After the first successful cache, use **? → Check for updates and install** to get a newer version. Reopening the site or Home Screen app keeps the installed version until you request an update. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
+Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
 Turn an iPhone, iPad, Android phone or Android tablet into a scrolling sign or a stationary placard. Desktop browsers work too. No account or installation is required.
 
