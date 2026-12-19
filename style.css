@@ -1,6 +1,13 @@
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3.5svh, 32px)) }
+}
 :root { font: 16px/1.4 system-ui, sans-serif; background:#f7f6f2; color:#252522; --accent:#ffcb39; --line:#dfded7; --gap:clamp(20px,3.5vh,40px) }
 * { box-sizing:border-box }
-body { margin:0; padding:env(safe-area-inset-top) max(5vw,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left)) }
+body { margin:0; padding:var(--clear-top) max(5vw,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left)) }
 main { max-width:1024px; margin:auto; display:grid; grid-template-columns:minmax(0,1fr) }
 header, form, .field, .editor, .setting, .setting label, .setting>span, #colors, #directions, button, .language { display:flex; align-items:center }
 header { height:clamp(76px,10vh,100px) }
@@ -37,7 +44,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
 .pause { stroke-width:3.5 }
 #preview[aria-pressed=true] .play, #preview[aria-pressed=false] .pause, #exit, .present .effects, .present #preview { display:none }
 .present { overflow:hidden; background:#10110f }
-.present #board { position:fixed; inset:0; height:100%; z-index:2; border-radius:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+.present #board { position:fixed; inset:0; height:100%; z-index:2; border-radius:0; padding:var(--clear-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
 .present canvas { position:static }
 .present #exit { display:flex; position:absolute; inset:0; width:100%; height:100%; color:white; align-items:flex-end; padding-bottom:max(8px,env(safe-area-inset-bottom)); outline-offset:-4px }
 #exit::after { content:attr(aria-label); font-size:.9rem; background:#363733; padding:6px 14px; border-radius:30px; animation:fade 2.4s forwards }
@@ -105,7 +112,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .mark { width:27px; height:27px; margin-inline-end:7px }
   .language { margin-inline-end:0 }
   #version { margin-inline-start:6px; font-size:.72rem }
-  #board { height:clamp(155px,calc(100svh - 472px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
+  #board { height:clamp(155px,calc(100svh - 472px - var(--clear-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
   .effects,#preview { bottom:10px }
   #preview { right:9px }
   .editor { display:contents }
@@ -234,3 +241,11 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   #transfer :is(#scanBack,#back) { width:53%; margin-inline-start:auto }
   #transfer #qr { margin-bottom:0 }
 }
+
+#update:not([hidden]) {
+  display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
+  font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
+  background: #206150; color: white; border: none; border-radius: 12px; cursor: pointer;
+}
+#update:disabled { opacity: .7 }
+#updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }

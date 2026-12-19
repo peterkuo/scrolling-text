@@ -9,9 +9,16 @@
   <title>webScrollingText</title>
   <meta name="robots" content="noindex">
   <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3.5svh, 32px)) }
+}
 :root { font: 16px/1.4 system-ui, sans-serif; background:#f7f6f2; color:#252522; --accent:#ffcb39; --line:#dfded7; --gap:clamp(20px,3.5vh,40px) }
 * { box-sizing:border-box }
-body { margin:0; padding:env(safe-area-inset-top) max(5vw,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left)) }
+body { margin:0; padding:var(--clear-top) max(5vw,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left)) }
 main { max-width:1024px; margin:auto; display:grid; grid-template-columns:minmax(0,1fr) }
 header, form, .field, .editor, .setting, .setting label, .setting>span, #colors, #directions, button, .language { display:flex; align-items:center }
 header { height:clamp(76px,10vh,100px) }
@@ -48,7 +55,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
 .pause { stroke-width:3.5 }
 #preview[aria-pressed=true] .play, #preview[aria-pressed=false] .pause, #exit, .present .effects, .present #preview { display:none }
 .present { overflow:hidden; background:#10110f }
-.present #board { position:fixed; inset:0; height:100%; z-index:2; border-radius:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+.present #board { position:fixed; inset:0; height:100%; z-index:2; border-radius:0; padding:var(--clear-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
 .present canvas { position:static }
 .present #exit { display:flex; position:absolute; inset:0; width:100%; height:100%; color:white; align-items:flex-end; padding-bottom:max(8px,env(safe-area-inset-bottom)); outline-offset:-4px }
 #exit::after { content:attr(aria-label); font-size:.9rem; background:#363733; padding:6px 14px; border-radius:30px; animation:fade 2.4s forwards }
@@ -116,7 +123,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .mark { width:27px; height:27px; margin-inline-end:7px }
   .language { margin-inline-end:0 }
   #version { margin-inline-start:6px; font-size:.72rem }
-  #board { height:clamp(155px,calc(100svh - 472px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
+  #board { height:clamp(155px,calc(100svh - 472px - var(--clear-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
   .effects,#preview { bottom:10px }
   #preview { right:9px }
   .editor { display:contents }
@@ -245,6 +252,14 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   #transfer :is(#scanBack,#back) { width:53%; margin-inline-start:auto }
   #transfer #qr { margin-bottom:0 }
 }
+
+#update:not([hidden]) {
+  display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
+  font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
+  background: #206150; color: white; border: none; border-radius: 12px; cursor: pointer;
+}
+#update:disabled { opacity: .7 }
+#updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }
 </style>
 </head>
 <body>
@@ -326,6 +341,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
     <p data-text="guide"></p>
     <p data-text="effectsHelp"></p>
     <p data-text="wallHelp"></p>
+    <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
       <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
@@ -655,6 +671,13 @@ const RELEASE = 'v002';
 
 const messages = {
   "en": {
+    "updates": "The website and Home Screen app update only when you choose. Download the offline HTML first to keep this version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
     "name": "English",
     "language": "Language",
     "auto": "Automatic",
@@ -708,6 +731,13 @@ const messages = {
     "wallHelp": "Wall joins 2–5 screens. Invite shares a copy. Live syncs text and clocks over Wi-Fi."
   },
   "zh-TW": {
+    "updates": "網站和主畫面版都由你手動更新。想保留這一版，請在更新前下載離線 HTML。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
     "name": "繁體中文",
     "language": "語言",
     "auto": "自動偵測",
@@ -761,6 +791,13 @@ const messages = {
     "wallHelp": "「拼接」可串起 2 至 5 台螢幕。「邀請」分享離線副本，「即時連線」可透過 Wi-Fi 同步文字與時間。"
   },
   "zh-CN": {
+    "updates": "网站和主屏幕版都由你手动更新。想保留此版本，请在更新前下载离线 HTML。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
     "name": "简体中文",
     "language": "语言",
     "auto": "自动检测",
@@ -814,6 +851,13 @@ const messages = {
     "wallHelp": "拼接可连接 2 到 5 块屏幕。邀请分享离线副本，实时连接通过 Wi-Fi 同步文字和时间。"
   },
   "ja": {
+    "updates": "ウェブ版とホーム画面のアプリは手動で更新します。今のバージョンを残すには、更新前にオフライン用の HTML をダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
     "name": "日本語",
     "language": "言語",
     "auto": "自動",
@@ -867,6 +911,13 @@ const messages = {
     "wallHelp": "連結は 2～5 台対応。招待でコピーを共有し、ライブでは Wi-Fi で文字と時刻を同期します。"
   },
   "ko": {
+    "updates": "웹사이트와 홈 화면 앱은 직접 업데이트합니다. 현재 버전을 보관하려면 업데이트 전에 오프라인 HTML을 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
     "name": "한국어",
     "language": "언어",
     "auto": "자동",
@@ -920,6 +971,13 @@ const messages = {
     "wallHelp": "화면 2~5개를 연결합니다. 초대는 사본을 공유하고 실시간은 Wi-Fi로 문구와 시간을 동기화합니다."
   },
   "es": {
+    "updates": "La web y la aplicación de la pantalla de inicio se actualizan manualmente. Para conservar esta versión, descarga el HTML sin conexión antes de actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
     "name": "Español",
     "language": "Idioma",
     "auto": "Automático",
@@ -973,6 +1031,13 @@ const messages = {
     "wallHelp": "Une de 2 a 5 pantallas. Invitar comparte una copia. En directo sincroniza texto y hora por Wi-Fi."
   },
   "pt": {
+    "updates": "O site e o app na tela inicial são atualizados manualmente. Para guardar esta versão, baixe o HTML offline antes de atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
     "name": "Português",
     "language": "Idioma",
     "auto": "Automático",
@@ -1026,6 +1091,13 @@ const messages = {
     "wallHelp": "Una 2 a 5 telas. Convidar envia uma cópia. Ao vivo sincroniza texto e hora por Wi-Fi."
   },
   "fr": {
+    "updates": "Le site et l’application sur l’écran d’accueil se mettent à jour manuellement. Pour conserver cette version, téléchargez le fichier HTML hors ligne avant la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
     "name": "Français",
     "language": "Langue",
     "auto": "Automatique",
@@ -1079,6 +1151,13 @@ const messages = {
     "wallHelp": "Reliez 2 à 5 écrans. Inviter partage une copie. Le direct synchronise texte et horloges par Wi-Fi."
   },
   "de": {
+    "updates": "Website und Startbildschirm-App werden manuell aktualisiert. Lade vor dem Update die Offline-HTML-Datei herunter, um diese Version zu behalten.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
     "name": "Deutsch",
     "language": "Sprache",
     "auto": "Automatisch",
@@ -1132,6 +1211,13 @@ const messages = {
     "wallHelp": "2 bis 5 Displays verbinden. Einladen teilt eine Kopie. Live gleicht Text und Uhrzeit per WLAN ab."
   },
   "it": {
+    "updates": "Il sito e l’app sulla schermata Home si aggiornano manualmente. Per conservare questa versione, scarica il file HTML offline prima di aggiornare.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
     "name": "Italiano",
     "language": "Lingua",
     "auto": "Automatica",
@@ -1185,6 +1271,13 @@ const messages = {
     "wallHelp": "Unisci da 2 a 5 schermi. Invita condivide una copia. La diretta sincronizza testo e ora tramite Wi-Fi."
   },
   "ru": {
+    "updates": "Сайт и приложение на главном экране обновляются вручную. Чтобы сохранить эту версию, скачайте автономный HTML-файл до обновления.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
     "name": "Русский",
     "language": "Язык",
     "auto": "Автоматически",
@@ -1238,6 +1331,13 @@ const messages = {
     "wallHelp": "От 2 до 5 экранов. Приглашение передаёт копию. По Wi-Fi синхронизируются текст и время."
   },
   "tr": {
+    "updates": "Web sitesi ve ana ekrandaki uygulama elle güncellenir. Bu sürümü saklamak için güncellemeden önce çevrimdışı HTML dosyasını indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
     "name": "Türkçe",
     "language": "Dil",
     "auto": "Otomatik",
@@ -1291,6 +1391,13 @@ const messages = {
     "wallHelp": "2–5 ekran birleşir. Davet bir kopya paylaşır. Canlı mod Wi-Fi ile metni ve saati eşitler."
   },
   "ar": {
+    "updates": "يُحدَّث الموقع وتطبيق الشاشة الرئيسية يدويًا. للاحتفاظ بهذا الإصدار، نزّل ملف HTML للاستخدام دون اتصال قبل التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "name": "العربية",
     "language": "اللغة",
     "auto": "تلقائي",
@@ -1344,6 +1451,13 @@ const messages = {
     "wallHelp": "اربط من شاشتين إلى خمس. تشارك الدعوة نسخة ويتزامن النص والوقت مباشرة عبر Wi-Fi."
   },
   "hi": {
+    "updates": "वेबसाइट और होम स्क्रीन ऐप को आप खुद अपडेट करते हैं। यह संस्करण रखने के लिए अपडेट से पहले ऑफ़लाइन HTML डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
     "name": "हिन्दी",
     "language": "भाषा",
     "auto": "स्वचालित",
@@ -1397,6 +1511,13 @@ const messages = {
     "wallHelp": "2–5 स्क्रीन जोड़ें। निमंत्रण एक प्रति देता है। लाइव में Wi-Fi से संदेश और समय मिलते हैं।"
   },
   "bn": {
+    "updates": "ওয়েবসাইট ও হোম স্ক্রিনের অ্যাপ নিজে আপডেট করুন। এই সংস্করণটি রাখতে আপডেটের আগে অফলাইন HTML ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     "name": "বাংলা",
     "language": "ভাষা",
     "auto": "স্বয়ংক্রিয়",
@@ -1450,6 +1571,13 @@ const messages = {
     "wallHelp": "২–৫টি স্ক্রিন জুড়ুন। আমন্ত্রণ কপি দেয়। লাইভে Wi-Fi দিয়ে লেখা ও সময় মেলে।"
   },
   "id": {
+    "updates": "Situs dan aplikasi di layar utama diperbarui secara manual. Untuk menyimpan versi ini, unduh HTML offline sebelum memperbarui.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
     "name": "Bahasa Indonesia",
     "language": "Bahasa",
     "auto": "Otomatis",
@@ -1503,6 +1631,13 @@ const messages = {
     "wallHelp": "Gabungkan 2–5 layar. Undang membagikan salinan. Mode langsung menyelaraskan teks dan waktu via Wi-Fi."
   },
   "vi": {
+    "updates": "Bạn tự cập nhật trang web và ứng dụng trên màn hình chính. Để giữ phiên bản này, hãy tải tệp HTML ngoại tuyến trước khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
     "name": "Tiếng Việt",
     "language": "Ngôn ngữ",
     "auto": "Tự động",
@@ -1556,6 +1691,13 @@ const messages = {
     "wallHelp": "Ghép 2–5 màn hình. Mời chia sẻ bản sao. Chế độ trực tiếp đồng bộ chữ và giờ qua Wi-Fi."
   },
   "th": {
+    "updates": "เว็บไซต์และแอปบนหน้าจอโฮมต้องอัปเดตด้วยตนเอง หากต้องการเก็บเวอร์ชันนี้ไว้ ให้ดาวน์โหลดไฟล์ HTML แบบออฟไลน์ก่อนอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "name": "ไทย",
     "language": "ภาษา",
     "auto": "อัตโนมัติ",
