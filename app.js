@@ -5,6 +5,66 @@ const storageKey = 'webScrollingText.language';
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const message = el('message');
+
+// A software keyboard can shrink the visible area without resizing the page.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  const panel = el('wall');
+  let frame;
+  function fitPanel() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const raised = panel.open && view.scale === 1 && view.height < innerHeight - 1;
+      panel.classList.toggle('above-keyboard', raised);
+      if (!raised) {
+        panel.style.removeProperty('--visible-top');
+        panel.style.removeProperty('--visible-height');
+        return;
+      }
+      panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+      panel.style.setProperty('--visible-height', view.height + 'px');
+      // Scroll only the dialog. Leave it free to scroll by hand afterwards.
+      const field = document.activeElement;
+      if (!panel.contains(field) || !field.matches('input')) return;
+      const bounds = panel.getBoundingClientRect();
+      const row = field.closest('.pair').getBoundingClientRect();
+      const area = row.height + 12 <= bounds.height ? row : field.getBoundingClientRect();
+      if (area.top < bounds.top + 6) panel.scrollTop += area.top - bounds.top - 6;
+      else if (area.bottom > bounds.bottom - 6) panel.scrollTop += area.bottom - bounds.bottom + 6;
+    });
+  }
+  panel.addEventListener('focusin', fitPanel);
+  panel.addEventListener('close', fitPanel);
+  view.addEventListener('resize', fitPanel);
+  view.addEventListener('scroll', () => {
+    if (panel.classList.contains('above-keyboard')) panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+  });
+}
+
+// Reserve scroll space only while the keyboard covers the bottom of the page.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  const field = message;
+  let frame;
+  function fitInput() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const editing = document.activeElement === field && view.scale === 1;
+      const covered = editing ? innerHeight - view.height : 0;
+      document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
+      if (covered <= 1) return;
+      const row = field.closest('.field').getBoundingClientRect();
+      const area = row.height + 16 <= view.height ? row : field.getBoundingClientRect();
+      const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
+      if (area.bottom > bottom) window.scrollBy(0, area.bottom - bottom);
+      else if (area.top < top) window.scrollBy(0, area.top - top);
+    });
+  }
+  field.addEventListener('focus', fitInput);
+  field.addEventListener('blur', fitInput);
+  view.addEventListener('resize', fitInput);
+}
+
 const speed = el('speed');
 const size = el('size');
 const board = el('board');

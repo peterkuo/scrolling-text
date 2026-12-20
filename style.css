@@ -199,6 +199,16 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 }
 #wall { width:min(94vw,32rem); padding-inline:clamp(12px,4vw,24px); max-height:92dvh }
 #wall form { z-index:1 }
+#wall.above-keyboard {
+  --edge: max(6px,env(safe-area-inset-top,0px));
+  top:calc(var(--visible-top) + var(--edge));
+  bottom:calc(100% - var(--visible-top) - var(--visible-height) + 6px);
+  max-height:calc(var(--visible-height) - var(--edge) - 6px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#wall.above-keyboard form { position:static }
+@media (max-height:300px) { #wall form { position:static } }
 #wall p { margin:.65rem 0; font-size:.94rem; color:#59594e }
 #wall p:empty { display:none }
 #wall #problem { color:#ad3311 }
