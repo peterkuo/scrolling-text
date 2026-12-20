@@ -16,13 +16,15 @@ if (window.visualViewport) {
     frame = requestAnimationFrame(() => {
       const raised = panel.open && view.scale === 1 && view.height < innerHeight - 1;
       panel.classList.toggle('above-keyboard', raised);
-      if (!raised) {
+      if (raised) {
+        panel.style.setProperty('--visible-top', view.offsetTop + 'px');
+        panel.style.setProperty('--visible-height', view.height + 'px');
+      } else {
         panel.style.removeProperty('--visible-top');
         panel.style.removeProperty('--visible-height');
-        return;
       }
-      panel.style.setProperty('--visible-top', view.offsetTop + 'px');
-      panel.style.setProperty('--visible-height', view.height + 'px');
+      // A resized layout viewport still needs the focused row in view.
+      if (!panel.open || view.scale !== 1) return;
       // Scroll only the dialog. Leave it free to scroll by hand afterwards.
       const field = document.activeElement;
       if (!panel.contains(field) || !field.matches('input')) return;
@@ -35,6 +37,7 @@ if (window.visualViewport) {
   }
   panel.addEventListener('focusin', fitPanel);
   panel.addEventListener('close', fitPanel);
+  window.addEventListener('resize', fitPanel);
   view.addEventListener('resize', fitPanel);
   view.addEventListener('scroll', () => {
     if (panel.classList.contains('above-keyboard')) panel.style.setProperty('--visible-top', view.offsetTop + 'px');
@@ -52,7 +55,9 @@ if (window.visualViewport) {
       const editing = document.activeElement === field && view.scale === 1;
       const covered = editing ? innerHeight - view.height : 0;
       document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
-      if (covered <= 1) return;
+      // A keyboard can also resize both viewports. No spacer is needed
+      // then, but the focused field can still be outside the visible area.
+      if (!editing) return;
       const row = field.closest('.field').getBoundingClientRect();
       const area = row.height + 16 <= view.height ? row : field.getBoundingClientRect();
       const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
@@ -62,6 +67,7 @@ if (window.visualViewport) {
   }
   field.addEventListener('focus', fitInput);
   field.addEventListener('blur', fitInput);
+  window.addEventListener('resize', fitInput);
   view.addEventListener('resize', fitInput);
 }
 
