@@ -6,7 +6,7 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f7f6f2">
   <meta name="description" content="Turn your phone or tablet into a scrolling LED sign. Type a message, adjust the speed and color, and show it full screen, even offline.">
-  <title>webScrollingText</title>
+  <title>Scrolling text</title>
   <meta name="apple-mobile-web-app-title" content="Scrolling text">
   <meta name="application-name" content="Scrolling text">
   <meta name="robots" content="noindex">
@@ -297,7 +297,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   <main>
     <header>
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 8-8 8 8 8m8-16-8 8 8 8"/></svg>
-      <strong dir="ltr">webScrollingText</strong>
+      <strong dir="ltr">Scrolling text</strong>
       <small id="version" dir="ltr"></small>
       <button id="wallOpen" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="9" height="14" rx="2"/><rect x="13.5" y="5" width="9" height="14" rx="2"/><path d="M6 16h.1m12 0h.1"/></svg>
@@ -695,7 +695,7 @@ Apache License
     </div>
   </div>
 <script>
-const RELEASE = 'v011';
+const RELEASE = 'v012';
 </script>
 <script>
 'use strict';
@@ -14989,7 +14989,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 <script>
 'use strict';
 
-const wallURL = 'https://peterkuo.github.io/webScrollingText/#wall=';
+const wallURL = 'https://peterkuo.github.io/scrolling-text/#wall=';
 function encodeWall(value) {
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))))
     .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');

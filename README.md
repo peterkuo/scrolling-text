@@ -1,6 +1,6 @@
-# webScrollingText
+# Scrolling text
 
-**[Open webScrollingText](https://peterkuo.github.io/webScrollingText/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Open Scrolling text](https://peterkuo.github.io/scrolling-text/)** · [Browse all apps](https://peterkuo.github.io/apps/)
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
@@ -8,7 +8,7 @@ Turn an iPhone, iPad, Android phone or Android tablet into a scrolling sign or a
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webScrollingText/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/scrolling-text/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Show a message
 
@@ -35,14 +35,14 @@ Some browsers restrict cameras or direct connections. Guest Wi-Fi and hotspots m
 
 Select the globe for 18 interface languages. Automatic uses the browser’s primary language, falling back to English if unsupported. A link such as `?lang=zh-TW` overrides the saved language for that visit. Only your language choice is stored by the app. Local messages and settings stay in memory and are excluded from downloads. Invites embed them in the URL fragment. Anyone with the link can read them. The app clears the fragment after loading, but browsers, clipboards and scanners can retain copies. Live pairing exchanges connection details and sends Wall updates directly to peers. Share codes only with people you trust. Camera frames are decoded on the device. No signaling or relay service is used.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
-[English](https://peterkuo.github.io/webScrollingText/?lang=en) · [繁體中文](https://peterkuo.github.io/webScrollingText/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webScrollingText/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webScrollingText/?lang=ja) · [한국어](https://peterkuo.github.io/webScrollingText/?lang=ko) · [Español](https://peterkuo.github.io/webScrollingText/?lang=es) · [Português](https://peterkuo.github.io/webScrollingText/?lang=pt) · [Français](https://peterkuo.github.io/webScrollingText/?lang=fr) · [Deutsch](https://peterkuo.github.io/webScrollingText/?lang=de) · [Italiano](https://peterkuo.github.io/webScrollingText/?lang=it) · [Русский](https://peterkuo.github.io/webScrollingText/?lang=ru) · [Türkçe](https://peterkuo.github.io/webScrollingText/?lang=tr) · [العربية](https://peterkuo.github.io/webScrollingText/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webScrollingText/?lang=hi) · [বাংলা](https://peterkuo.github.io/webScrollingText/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webScrollingText/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webScrollingText/?lang=vi) · [ไทย](https://peterkuo.github.io/webScrollingText/?lang=th)
+[English](https://peterkuo.github.io/scrolling-text/?lang=en) · [繁體中文](https://peterkuo.github.io/scrolling-text/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/scrolling-text/?lang=zh-CN) · [日本語](https://peterkuo.github.io/scrolling-text/?lang=ja) · [한국어](https://peterkuo.github.io/scrolling-text/?lang=ko) · [Español](https://peterkuo.github.io/scrolling-text/?lang=es) · [Português](https://peterkuo.github.io/scrolling-text/?lang=pt) · [Français](https://peterkuo.github.io/scrolling-text/?lang=fr) · [Deutsch](https://peterkuo.github.io/scrolling-text/?lang=de) · [Italiano](https://peterkuo.github.io/scrolling-text/?lang=it) · [Русский](https://peterkuo.github.io/scrolling-text/?lang=ru) · [Türkçe](https://peterkuo.github.io/scrolling-text/?lang=tr) · [العربية](https://peterkuo.github.io/scrolling-text/?lang=ar) · [हिन्दी](https://peterkuo.github.io/scrolling-text/?lang=hi) · [বাংলা](https://peterkuo.github.io/scrolling-text/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/scrolling-text/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/scrolling-text/?lang=vi) · [ไทย](https://peterkuo.github.io/scrolling-text/?lang=th)
 
 ## Offline use
 
 - **iPhone and iPad** — Visit the hosted app in Safari. Choose Share → Add to Home Screen → Add.
 - **Android phones and tablets** — In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.
 
-Launch once online from the home screen to cache the app. Storage can be cleared by your browser or device. For a separate offline copy, use **Ctrl+S**, **⌘S** or **? → Download offline HTML** on the web page. Open the downloaded `webScrollingText.html` alone in a browser with JavaScript enabled. Some file viewers disable scripts. Download again to update.
+Launch once online from the home screen to cache the app. Storage can be cleared by your browser or device. For a separate offline copy, use **Ctrl+S**, **⌘S** or **? → Download offline HTML** on the web page. Open the downloaded `scrolling-text.html` alone in a browser with JavaScript enabled. Some file viewers disable scripts. Download again to update.
 
 ## Development
 
@@ -58,7 +58,7 @@ node tools/preview.mjs 43183
 
 Open [the local preview](http://127.0.0.1:43183/). Change the port for a fresh service worker cache. To regenerate the original app icons, run `node tools/icons.mjs`. Rebuild and commit `offline.html` after changing any embedded source, translation, version or license.
 
-GitHub Pages serves the root of `main` in [peterkuo/webScrollingText](https://github.com/peterkuo/webScrollingText). For an authorized release, run `node tools/publish.mjs` from a clean `main`. Check the Pages deployment, live version, behavior and offline download separately.
+GitHub Pages serves the root of `main` in [peterkuo/scrolling-text](https://github.com/peterkuo/scrolling-text). For an authorized release, run `node tools/publish.mjs` from a clean `main`. Check the Pages deployment, live version, behavior and offline download separately.
 
 ## Author and license
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const wallURL = 'https://peterkuo.github.io/webScrollingText/#wall=';
+const wallURL = 'https://peterkuo.github.io/scrolling-text/#wall=';
 function encodeWall(value) {
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))))
     .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');

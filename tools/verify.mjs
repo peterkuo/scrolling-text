@@ -128,7 +128,7 @@ test('language controls and color names cover the whole interface', () => {
 });
 
 test('public URLs cover the automatic entry and all language links', () => {
-  const base = 'https://peterkuo.github.io/webScrollingText/';
+  const base = 'https://peterkuo.github.io/scrolling-text/';
   const expected = [['x-default',base], ...Object.keys(messages).map(lang => [lang,base+'?lang='+lang])];
   const html = read('index.html');
   assert.ok(html.includes('<link rel="canonical" href="'+base+'">'));
@@ -216,7 +216,7 @@ test('offline code generator and scanner are included with both license notices'
   assert.ok(html.includes(read('THIRD_PARTY.txt').trimEnd().replaceAll('&','&amp;').replaceAll('<','&lt;')));
   for (const script of ['qr','scan','link','wall','panels']) assert.ok(html.includes(read(script+'.js')));
   const qr=createRequire(import.meta.url)('../qr.js')(0,'M');
-  qr.addData('https://peterkuo.github.io/webScrollingText/#wall='+encodeWall({...sampleWall,text:'臺'.repeat(300)}),'Byte');
+  qr.addData('https://peterkuo.github.io/scrolling-text/#wall='+encodeWall({...sampleWall,text:'臺'.repeat(300)}),'Byte');
   qr.make();
   assert.ok(qr.getModuleCount()<=177);
 });
@@ -309,7 +309,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webScrollingText/';
+  const entry = 'https://peterkuo.github.io/scrolling-text/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -334,13 +334,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webScrollingText/');
-    assert.equal(u.searchParams.get('t'),'webScrollingText');
+    assert.equal(u.searchParams.get('p'),'/scrolling-text/');
+    assert.equal(u.searchParams.get('t'),'scrolling-text');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webScrollingText/index.html','http://localhost/webScrollingText/',
-    'https://example.org/webScrollingText/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///scrolling-text/index.html','http://localhost/scrolling-text/',
+    'https://example.org/scrolling-text/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);
