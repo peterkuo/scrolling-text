@@ -1,4 +1,18 @@
-# webScrollingText 接手紀錄
+# scrolling-text 接手紀錄
+
+## v014 · R042 署名與清單連結、知識庫建檔
+
+- **R042 署名與清單連結**：頂列版號旁補齊不可點擊、可選取的純文字 `by TaiOne`（`#version` 維持僅含 `v014`，`.release` 整組 `dir="ltr"`，字色 `#626056` / `#716f65` 皆達對比 AA ≥ 4.5:1 且單行不擠動操作區）；「？」說明底部新增 18 語系 `moreApps` 原生連結指向 `https://peterkuo.github.io/webApps/`（`target="_blank"`、`rel="noopener noreferrer"`、最小高 `44px`，附另開分頁 `aria-label`），`offline.html` 同步保留。
+- **離線與封存白名單**：`tools/history.mjs` 與 `tools/verify.mjs` 精準白名單單一 `#moreApps` 連結（非全域替換），其餘外部 `href`/`src` 仍嚴格阻擋。
+- **知識庫**：依範本補建 `docs/KNOWLEDGE.md`，保留本專案憲法原則、關鍵決策與踩坑紀錄；`docs/HANDOFF.md` 補記 `v013` 與 `v014`。
+- **本機驗證**：`node --test tools/verify.mjs` 25/25 通過；靜態檢查 14 個 `.js` 語法、79 個 DOM `id` 無重複、`sw.js` 49 項資源均在 `preview.mjs` 放行清單且無根路徑寫死。無頭 Edge（CDP）驗證 0 筆 `console.error`/`pageerror`/失敗請求，走完輸入、LED／閃爍／跑燈／靜止／右捲／預覽／全螢幕 Esc 返回／清除／拼接開關／說明與歷史版本展開、語系 `zh-TW` `localStorage` 重整還原，以及 `file://` 開啟 `offline.html`；`1280x800`、`390x844`（含 18 語系與 `ar` RTL）、`320x568`、`844x390` 均無水平溢位，`.release` 單行不重疊，`#show` 可見。
+- **已知限制與下一步**：
+  - 待討論：**R053 分享按鈕歸類**（建議歸類「純個人即時工具」，將通用分享鍵置於「？」頂端以守住主頁極簡）、**R034 說明局部粗體**。
+  - 實機待測：iPhone／iPad Safari、Android Chrome 實機檢視 R042 署名與 `#moreApps` 另開分頁、主畫面手動更新與離線冷啟動、跨裝置 Wi-Fi WebRTC 配對與接縫、Mac 實體 ⌘S、18 語系 `moreApps` 母語校對。
+
+## v013 · 公開清單連結
+
+- 修正 README 與站內公開清單連結至現有 `/webApps/` 路徑，並封存 `v012`。
 
 ## v011 發布 · R016（批次 #234）
 

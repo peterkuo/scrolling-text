@@ -13,7 +13,8 @@ header, form, .field, .editor, .setting, .setting label, .setting>span, #colors,
 header { height:clamp(76px,10vh,100px) }
 .mark { width:32px; height:32px; background:var(--accent); border-radius:9px; stroke-width:3.3; margin-inline-end:10px }
 strong { font-size:1.14rem; font-weight:680; letter-spacing:-.045em }
-#version { font-size:.78rem; color:#716f65; margin-inline:9px auto; font-variant-numeric:tabular-nums }
+.release { font-size:.78rem; color:#626056; margin-inline:9px auto; font-variant-numeric:tabular-nums; white-space:nowrap }
+.release .byline { color:#716f65 }
 svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
 button, select, input, #offline { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 button, .language { border:0; background:transparent; min-height:44px; min-width:44px; justify-content:center; padding:0; border-radius:10px; position:relative }
@@ -97,6 +98,7 @@ p { margin-top:.25rem }
 #offline small { display:block; font-weight:450 }
 footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
 footer a,summary { color:inherit; cursor:pointer }
+#moreApps { display:flex; align-items:center; width:fit-content; min-height:44px; margin-top:.35rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; border-radius:8px; padding-inline:2px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 @media (max-width:1050px) {
   .controls { column-gap:5vw }
@@ -111,7 +113,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   strong { font-size:1rem }
   .mark { width:27px; height:27px; margin-inline-end:7px }
   .language { margin-inline-end:0 }
-  #version { margin-inline-start:6px; font-size:.72rem }
+  .release { margin-inline-start:6px; font-size:.72rem }
   #board { height:clamp(155px,calc(100svh - 472px - var(--clear-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
   .effects,#preview { bottom:10px }
   #preview { right:9px }
@@ -195,7 +197,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 }
 @media(max-width:340px) {
   header strong { font-size:.8rem }
-  #version { font-size:.62rem; margin-inline-start:3px }
+  .release { font-size:.62rem; margin-inline-start:3px }
 }
 #wall { width:min(94vw,32rem); padding-inline:clamp(12px,4vw,24px); max-height:92dvh }
 #wall form { z-index:1 }

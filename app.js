@@ -213,6 +213,7 @@ function translate() {
   for (const id of ['language','help','close','message','clear','left','right','exit','led','wallOpen','wallClose','projectionExit','wallText'])
     el(id).setAttribute('aria-label',t[({wallOpen:"wall",wallClose:"close",projectionExit:"exit",wallText:"message"})[id] || id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   message.placeholder = t.message;
   for (const id of ['blink','border']) {
     el(id).setAttribute('aria-label', t[id]);

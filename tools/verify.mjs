@@ -52,7 +52,17 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
   assert.ok(html.includes('Apache License'));
-  assert.doesNotMatch(html.replace(/<script>[\s\S]*?<\/script>/g,''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const moreApps = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]+<\/a>/;
+  const byline = '<small class="release" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></small>';
+  assert.ok(read('index.html').includes(byline));
+  assert.ok(html.includes(byline));
+  assert.match(read('index.html'), moreApps);
+  assert.match(html, moreApps);
+  assert.doesNotMatch(html.replace(/<script>[\s\S]*?<\/script>/g,'').replace(moreApps,''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps.includes('TaiOne') && t.moreApps.includes('↗'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
+  }
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
