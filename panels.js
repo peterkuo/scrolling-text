@@ -57,6 +57,7 @@
     }
   }
   function connected(open) {
+    if (!state) return;
     const peers=room.joined();
     if (open && peers.some(p=>p.host)) {
       setup();
@@ -191,7 +192,8 @@
     refresh();
   };
   el('gap').onchange=()=>{
-    state.gap=Math.min(60,Math.max(0,Number(el('gap').value)));
+    const v=Number(el('gap').value);
+    if (Number.isFinite(v)) state.gap=Math.min(60,Math.max(0,v));
     el('gap').value=state.gap;
     configure();
   };

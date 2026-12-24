@@ -50,6 +50,7 @@ function localRoom(update,receive) {
         send(ch,{ping:Date.now()});
       };
       ping();
+      clearInterval(timer);
       timer=setInterval(ping,1800);
     };
     ch.onmessage = event => {
@@ -94,7 +95,7 @@ function localRoom(update,receive) {
         pc.onicegatheringstatechange=()=>{ if (pc.iceGatheringState==='complete') resolve(); };
         setTimeout(resolve,3000);
       });
-      if (pending!==pc || !pc.localDescription.sdp.includes('a=candidate:')) throw Error('No network');
+      if (pending!==pc || !pc.localDescription?.sdp?.includes('a=candidate:')) throw Error('No network');
       return (host?'W2O.':'W2A.')+encodeWall(pc.localDescription.sdp);
     } catch (err) {
       remove(pc);

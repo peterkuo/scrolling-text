@@ -202,6 +202,22 @@ document.addEventListener('fullscreenchange', () => {
 document.addEventListener('visibilitychange', () => { animate(); keepAwake(); });
 new ResizeObserver(render).observe(el('screen'));
 
+function emphasizeHelp(node, text) {
+  const keys = [t.show, t.still, 'LED', 'Esc', t.blink, t.border, t.wall, t.invite, t.live, 'Wi-Fi'].filter(Boolean);
+  const pattern = new RegExp('(' + keys.sort((a,b) => b.length - a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  node.replaceChildren();
+  for (const part of text.split(pattern)) {
+    if (!part) continue;
+    if (pattern.test(part)) {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      node.append(strong);
+    } else node.append(part);
+    pattern.lastIndex = 0;
+  }
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
@@ -212,7 +228,11 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','close','message','clear','left','right','exit','led','wallOpen','wallClose','projectionExit','wallText'])
     el(id).setAttribute('aria-label',t[({wallOpen:"wall",wallClose:"close",projectionExit:"exit",wallText:"message"})[id] || id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (key === 'guide' || key === 'effectsHelp' || key === 'wallHelp') emphasizeHelp(node, t[key]);
+    else node.textContent = t[key];
+  }
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   message.placeholder = t.message;
   for (const id of ['blink','border']) {
@@ -237,6 +257,50 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+let shareTimer;
+el('shareApp').onclick = async () => {
+  const shareURL = choice
+    ? 'https://peterkuo.github.io/scrolling-text/?lang=' + encodeURIComponent(choice)
+    : 'https://peterkuo.github.io/scrolling-text/';
+  const status = el('shareStatus');
+  const note = key => {
+    clearTimeout(shareTimer);
+    status.dataset.text = key;
+    status.textContent = t[key];
+    shareTimer = setTimeout(() => { status.textContent = ''; delete status.dataset.text; }, 3000);
+  };
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url: shareURL });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareURL);
+    note('shareCopied');
+    return;
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = shareURL;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    dialog.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    note(ok ? 'shareCopied' : 'shareFailed');
+  } catch {
+    note('shareFailed');
+  }
+};
 el('help').onclick = () => { dialog.showModal(); animate(); };
-dialog.onclose = animate;
+dialog.onclose = () => {
+  clearTimeout(shareTimer);
+  el('shareStatus').textContent = '';
+  delete el('shareStatus').dataset.text;
+  animate();
+};
 translate();

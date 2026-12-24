@@ -1,5 +1,15 @@
 # scrolling-text 接手紀錄
 
+## v015 · R053 說明頂端分享鍵、R034 重點粗體與多機穩定性修補
+
+- **R053 分享按鈕**：歸類為「純個人即時工具」，將通用分享按鈕（`#shareApp`，最小高 `44px`，18 語系）置於「？」說明頁頂端顯眼處，守住主畫面極簡；僅分享公開網址（含手動選取語系參數，不帶訊息與片段），優先 `navigator.share`、備援剪貼簿複製並顯示 `#shareStatus`，離線單檔同可用。
+- **R034 重點粗體**：以純 DOM `strong`（零 `innerHTML`）自動加粗 18 語系 `guide`、`effectsHelp`、`wallHelp` 的關鍵動作詞，保留原段落與字級。
+- **穩定性修補**：
+  - `link.js`：客端 `ch.onopen` 重設前先 `clearInterval(timer)` 防止重連時 ping 計時器洩漏；ICE 蒐集改用 `pc.localDescription?.sdp?.includes(...)` 防中途斷線拋錯。
+  - `panels.js`：`connected()` 開頭加 `if (!state) return;` 防未初始化存取；`#gap` 改用 `Number.isFinite` 防非法輸入將 `state.gap` 寫成 `NaN`。
+- **本機驗證**：`node tools/offline.mjs` 重建離線檔，`node --test tools/verify.mjs` **25/25 通過**（含 18 語系 R053 鍵與 R034 粗體關鍵詞覆蓋檢查）；無頭 Edge（CDP，暫存腳本已刪）確認 0 筆 `console.error`/`pageerror`/失敗請求，`#shareApp` 複製純淨網址、`guide`/`effectsHelp`/`wallHelp` 粗體字級正常、`#gap` 防呆與 `1280x800`/`390x844`/`file://` `offline.html` 均無水平溢位。
+- **待測項目**：iPhone／iPad Safari、Android Chrome 實機檢視 R042 署名、`#shareApp` 分享與 `#moreApps` 另開分頁、主畫面手動更新與離線冷啟動、跨裝置 Wi-Fi WebRTC 配對與接縫、18 語系文案母語校對。
+
 ## v014 · R042 署名與清單連結、知識庫建檔
 
 - **R042 署名與清單連結**：頂列版號旁補齊不可點擊、可選取的純文字 `by TaiOne`（`#version` 維持僅含 `v014`，`.release` 整組 `dir="ltr"`，字色 `#626056` / `#716f65` 皆達對比 AA ≥ 4.5:1 且單行不擠動操作區）；「？」說明底部新增 18 語系 `moreApps` 原生連結指向 `https://peterkuo.github.io/webApps/`（`target="_blank"`、`rel="noopener noreferrer"`、最小高 `44px`，附另開分頁 `aria-label`），`offline.html` 同步保留。

@@ -1359,3 +1359,24 @@ for (const [code,labels] of Object.entries({
   "vi": { "moreApps": "Xem thêm ứng dụng của TaiOne ↗", "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)" },
   "th": { "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗", "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)" }
 })) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": { "shareApp": "Share this app", "shareCopied": "Link copied.", "shareFailed": "Could not copy the link." },
+  "zh-TW": { "shareApp": "分享這個應用程式", "shareCopied": "已複製連結。", "shareFailed": "無法複製連結。" },
+  "zh-CN": { "shareApp": "分享此应用", "shareCopied": "已复制链接。", "shareFailed": "无法复制链接。" },
+  "ja": { "shareApp": "このアプリを共有", "shareCopied": "リンクをコピーしました。", "shareFailed": "リンクをコピーできませんでした。" },
+  "ko": { "shareApp": "이 앱 공유하기", "shareCopied": "링크를 복사했습니다.", "shareFailed": "링크를 복사할 수 없습니다." },
+  "es": { "shareApp": "Compartir esta app", "shareCopied": "Enlace copiado.", "shareFailed": "No se pudo copiar el enlace." },
+  "pt": { "shareApp": "Compartilhar este app", "shareCopied": "Link copiado.", "shareFailed": "Não foi possível copiar o link." },
+  "fr": { "shareApp": "Partager cette appli", "shareCopied": "Lien copié.", "shareFailed": "Impossible de copier le lien." },
+  "de": { "shareApp": "Diese App teilen", "shareCopied": "Link kopiert.", "shareFailed": "Link konnte nicht kopiert werden." },
+  "it": { "shareApp": "Condividi questa app", "shareCopied": "Link copiato.", "shareFailed": "Impossibile copiare il link." },
+  "ru": { "shareApp": "Поделиться приложением", "shareCopied": "Ссылка скопирована.", "shareFailed": "Не удалось скопировать ссылку." },
+  "tr": { "shareApp": "Bu uygulamayı paylaş", "shareCopied": "Bağlantı kopyalandı.", "shareFailed": "Bağlantı kopyalanamadı." },
+  "ar": { "shareApp": "مشاركة هذا التطبيق", "shareCopied": "تم نسخ الرابط.", "shareFailed": "تعذر نسخ الرابط." },
+  "hi": { "shareApp": "इस ऐप को साझा करें", "shareCopied": "लिंक कॉपी हो गया।", "shareFailed": "लिंक कॉपी नहीं हो सका।" },
+  "bn": { "shareApp": "এই অ্যাপটি শেয়ার করুন", "shareCopied": "লিংক কপি হয়েছে।", "shareFailed": "লিংক কপি করা যায়নি।" },
+  "id": { "shareApp": "Bagikan aplikasi ini", "shareCopied": "Tautan disalin.", "shareFailed": "Tidak dapat menyalin tautan." },
+  "vi": { "shareApp": "Chia sẻ ứng dụng này", "shareCopied": "Đã sao chép liên kết.", "shareFailed": "Không thể sao chép liên kết." },
+  "th": { "shareApp": "แชร์แอปนี้", "shareCopied": "คัดลอกลิงก์แล้ว", "shareFailed": "ไม่สามารถคัดลอกลิงก์ได้" }
+})) Object.assign(messages[code],labels);

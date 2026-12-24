@@ -62,7 +62,14 @@ test('one portable file with same version and full license', () => {
   for (const [lang, t] of Object.entries(messages)) {
     assert.ok(t.moreApps.includes('TaiOne') && t.moreApps.includes('↗'), lang + ' moreApps');
     assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
+    assert.ok(t.shareApp?.trim() && t.shareCopied?.trim() && t.shareFailed?.trim(), lang + ' shareApp');
+    const keys = [t.show, t.still, 'LED', 'Esc', t.blink, t.border, t.wall, t.invite, t.live, 'Wi-Fi'].filter(Boolean);
+    const re = new RegExp('(' + keys.sort((a,b) => b.length - a.length)
+      .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i');
+    for (const f of ['guide', 'effectsHelp', 'wallHelp']) assert.match(t[f], re, lang + ' ' + f);
   }
+  assert.match(read('index.html'), /id="shareApp"/);
+  assert.match(html, /id="shareApp"/);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });

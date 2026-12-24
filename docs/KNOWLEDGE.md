@@ -5,7 +5,7 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- （待討論）**R053 分享按鈕歸類**：目前僅在多機「拼接 → 邀請」內提供 QR／邀請連結分享，無通用 App 分享按鈕。建議歸類為「純個人即時工具」，將通用分享按鈕置於「？」說明頁頂端顯眼處（守住主畫面極簡與避免新增干擾展示的常駐圖層）；或討論是否另於主畫面分享含文字與樣式設定的連結。
+（目前無；R053 已依專家判斷定案置於「？」說明頁頂端，R034 重點粗體已於 v015 補齊。）
 
 ## 🏛️ 第一層：憲法原則（不可動底線）
 
@@ -24,13 +24,16 @@
 - `2026-12-19`｜依開啟方式更新｜一般瀏覽器分頁連網自動查版，主畫面／獨立安裝版保留 `manual` 快取僅從「？」手動更新；兩者快取以 scope 與模式隔離，下載單檔固定版本。
 - `2026-12-20`｜正式站統計與歷史封存｜GoatCounter 限定 `/scrolling-text/` 正式路徑、僅送固定路徑與標題；歷史版本由 `versions.js` 按需載入，封存檔隔離 `localStorage` 並附 CSP `default-src 'none'`。
 - `2026-12-21`｜路徑更名與公開清單｜由 `webScrollingText` 移至 `/scrolling-text/`（v012）並更新 `/webApps/` 連結（v013），保留 Git 歷史、舊版封存與原儲存鍵。
+- `2026-12-25`｜協作自治原則｜使用者明確授權：解 bug、提升穩定性與不影響使用者流程的規範補齊由 AI 以專家判斷直接修補；僅在影響使用者操作流程的取捨時才停下來討論。
+- `2026-12-25`｜R053 分享按鈕與 R034 粗體（v015）｜歸類為「純個人即時工具」，於「？」說明頂端加入 18 語系 `#shareApp`（僅分享乾淨公開網址，不帶私人文字），主畫面維持零新增按鈕；`guide`／`effectsHelp`／`wallHelp` 以純 DOM `strong` 自動標粗當地按鈕詞（無 `innerHTML`）。
 - `2026-12-25`｜R042 署名與清單連結（v014 發布）｜頂列版號旁補齊不可點擊純文字 `by TaiOne`（`#version` 僅含版號，`.release` 整組 `dir="ltr"`），「？」底部加入 18 語系 `moreApps` 外連至 `https://peterkuo.github.io/webApps/`；同步於 `tools/history.mjs` 與 `tools/verify.mjs` 精準白名單該單一連結（其餘外部 `href`/`src` 仍嚴格阻擋）。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-18`｜字形與按鍵交互｜修正範例裁切、橫向畫布撐高、Enter 觸發退出、長標籤換行，以及首次播放前關閉校準尺的錯誤。
 - `2026-12-19`｜舊 SW 缺少 `versions.js`｜啟用與開啟時補回 `versions.js` 但不推進已安裝版號，斷網維持原快取。
 - `2026-12-20`｜螢幕鍵盤遮擋與雙視窗縮小（v009／v011）｜`app.js` 依 `visualViewport` 分開處理主訊息欄捲動空間與 `#wall` 對話框定位；雙視窗同步縮小時不加底部 spacer，改對焦點列做 `scrollBy` / `panel.scrollTop` 微調，保留手動捲動。
-- `2026-12-25`｜R042 離線與封存白名單衝突｜舊版 `history.mjs` 與 `verify.mjs` 會擋下任何 `href=`，補 R042 `#moreApps` 連結時須同步改用非全域精準白名單，避免誤擋正常清單連結或放行額外外部資源。
+- `2026-12-25`｜多機配對與間距輸入穩定性（v015）｜`link.js` 重連前補 `clearInterval(timer)` 與 `pc.localDescription?.sdp` 防護；`panels.js` `connected()` 補 `if (!state) return;`、`#gap` 補 `Number.isFinite` 防 `NaN` 破壞 `validWall`。
+- `2026-12-25`｜`style.css` 全域 `strong` 影響說明粗體｜`style.css` 原有 `strong { font-size:1.14rem; letter-spacing:-.045em }`，在說明段落引入 `<strong>` 須以 `dialog p strong { font-size:inherit; letter-spacing:normal; font-weight:650 }` 隔離。
 
 ## 📥 第三層：近期討論收件區（待壓縮）
 

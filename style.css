@@ -83,7 +83,7 @@ input::-moz-range-thumb { width:19px; height:19px; border-radius:50%; background
 #directions button { flex:1; padding:0 6px; font-size:.93rem }
 #directions [aria-pressed=true] { background:white; box-shadow:0 1px 4px #0002 }
 @media (hover:hover) {
-  header button:hover, #clear:hover, #close:hover, #directions [aria-pressed=false]:hover,.language:hover { background-color:#0000000b }
+  header button:hover, #clear:hover, #close:hover, #directions [aria-pressed=false]:hover,.language:hover, #shareApp:hover { background-color:#0000000b }
   #show:hover { background-color:#ffc317 }
   .effects button:hover,#preview:hover { filter:brightness(1.2) }
 }
@@ -94,6 +94,9 @@ form { position:sticky; top:0; background:inherit; padding-block:12px; justify-c
 h2 { margin:0; font-size:1.2rem }
 h3 { margin-bottom:.25rem; font-size:1rem }
 p { margin-top:.25rem }
+dialog p strong { font-size:inherit; letter-spacing:normal; font-weight:650 }
+#shareApp { display:flex; width:100%; min-height:44px; padding:10px 14px; margin:0 0 10px; background:#eeede7; border:1px solid #d8d7cf; border-radius:12px; font-weight:620; text-align:center }
+#shareStatus:not(:empty) { display:block; margin:-4px 0 10px; font-size:.9rem; color:#206150 }
 #offline { display:block; margin-top:1rem; text-align:center; background:var(--accent); text-decoration:none; font-weight:600; border-radius:12px; padding:12px }
 #offline small { display:block; font-weight:450 }
 footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
