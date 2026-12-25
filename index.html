@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f7f6f2">
   <meta name="description" content="Turn your phone or tablet into a scrolling LED sign. Type a message, adjust the speed and color, and show it full screen, even offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Scrolling text">
+  <meta property="og:description" content="Turn your phone or tablet into a scrolling LED sign. Type a message, adjust the speed and color, and show it full screen, even offline.">
+  <meta property="og:url" content="https://peterkuo.github.io/scrolling-text/">
+  <meta property="og:image" content="https://peterkuo.github.io/scrolling-text/icons/app-512.png">
   <title>Scrolling text</title>
   <meta name="apple-mobile-web-app-title" content="Scrolling text">
   <meta name="application-name" content="Scrolling text">
@@ -125,8 +130,11 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <button id="shareApp" type="button" data-text="shareApp">Share this app</button>
-    <span id="shareStatus" role="status"></span>
+    <button id="shareApp" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="19" r="2.7"/><path d="m8.4 13.4 7.2 4.2m0-11.2-7.2 4.2"/></svg>
+      <span data-text="shareApp">Share this app</span>
+    </button>
+    <span id="shareStatus" class="toast" role="status" aria-live="polite" aria-atomic="true"></span>
     <p data-text="guide"></p>
     <p data-text="effectsHelp"></p>
     <p data-text="wallHelp"></p>
@@ -212,7 +220,16 @@
       <button id="back" data-text="back"></button>
     </section>
     <p id="problem" role="alert"></p>
+    <span id="wallStatus" class="toast" role="status" aria-live="polite" aria-atomic="true"></span>
   </dialog>
+  <div id="recovery" role="alert" hidden>
+    <p id="recoveryText">Something went wrong. You can reload or reset saved settings.</p>
+    <div class="recovery-actions">
+      <button id="recoveryReset" type="button">Reset settings</button>
+      <button id="recoveryReload" type="button" class="primary">Reload</button>
+      <button id="recoveryClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
   <div id="projection" hidden dir="ltr">
     <canvas id="wide"></canvas>
     <button id="projectionExit"></button>

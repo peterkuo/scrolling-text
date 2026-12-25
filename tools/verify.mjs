@@ -363,3 +363,47 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
 });
+
+test('R2 tokens, Open Graph, reduced motion, recovery bar and safe schemaVersion storage', () => {
+  const index = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  for (const tag of ['property="og:type" content="website"', 'property="og:title"', 'property="og:description"']) {
+    assert.ok(index.includes(tag), tag);
+    assert.ok(offline.includes(tag), 'offline ' + tag);
+  }
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.ok(css.includes('var(--swatch)') && !app.includes("setProperty('--ink'"));
+  assert.ok(index.includes('id="recovery"') && offline.includes('id="recovery"'));
+  assert.ok(index.includes('id="wallStatus"') && offline.includes('id="wallStatus"'));
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const k of ['errorHint', 'errorReset', 'errorReload']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+  }
+  assert.ok(app.includes("event.key === '?'") && app.includes('1800'));
+  const snippet = app.slice(app.indexOf('function readSavedLanguage()'), app.indexOf('const toastTimers'));
+  const store = new Map();
+  const mock = {
+    getItem: k => store.has(k) ? store.get(k) : null,
+    setItem: (k, v) => store.set(k, v),
+    removeItem: k => store.delete(k)
+  };
+  const { matchLanguage } = createRequire(import.meta.url)('../locales.js');
+  const ctx = { localStorage: mock, storageKey: 'webScrollingText.language', matchLanguage };
+  runInNewContext(snippet + '\nglobalThis.r=readSavedLanguage;globalThis.w=writeSavedLanguage;', ctx);
+  ctx.w('zh-TW');
+  assert.deepEqual(JSON.parse(store.get('webScrollingText.language')), { schemaVersion: 1, lang: 'zh-TW' });
+  assert.equal(ctx.r(), 'zh-TW');
+  store.set('webScrollingText.language', 'ja');
+  assert.equal(ctx.r(), 'ja');
+  store.set('webScrollingText.language', '{bad json');
+  assert.equal(ctx.r(), undefined);
+  assert.equal(store.has('webScrollingText.language'), false);
+  ctx.localStorage = { getItem() { throw Error('denied'); }, setItem() { throw Error('denied'); }, removeItem() { throw Error('denied'); } };
+  runInNewContext(snippet + '\nglobalThis.r2=readSavedLanguage;globalThis.w2=writeSavedLanguage;', ctx);
+  assert.equal(ctx.r2(), undefined);
+  assert.doesNotThrow(() => ctx.w2('en'));
+});

@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f7f6f2">
   <meta name="description" content="Turn your phone or tablet into a scrolling LED sign. Type a message, adjust the speed and color, and show it full screen, even offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Scrolling text">
+  <meta property="og:description" content="Turn your phone or tablet into a scrolling LED sign. Type a message, adjust the speed and color, and show it full screen, even offline.">
+  <meta property="og:url" content="https://peterkuo.github.io/scrolling-text/">
+  <meta property="og:image" content="https://peterkuo.github.io/scrolling-text/icons/app-512.png">
   <title>Scrolling text</title>
   <meta name="apple-mobile-web-app-title" content="Scrolling text">
   <meta name="application-name" content="Scrolling text">
@@ -18,7 +23,22 @@
 @supports (height: 1svh) {
   :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3.5svh, 32px)) }
 }
-:root { font: 16px/1.4 system-ui, sans-serif; background:#f7f6f2; color:#252522; --accent:#ffcb39; --line:#dfded7; --gap:clamp(20px,3.5vh,40px) }
+:root {
+  --bg: #f7f6f2;
+  --surface: #fffefb;
+  --ink: #252522;
+  --muted: #5e5c53;
+  --accent: #ffcb39;
+  --accent-hover: #ffc317;
+  --accent-ink: #191912;
+  --line: #dfded7;
+  --radius: 12px;
+  --tap-min: 44px;
+  --gap: clamp(20px, 3.5vh, 40px);
+  font: 16px/1.4 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
 * { box-sizing:border-box }
 body { margin:0; padding:var(--clear-top) max(5vw,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left)) }
 main { max-width:1024px; margin:auto; display:grid; grid-template-columns:minmax(0,1fr) }
@@ -26,23 +46,24 @@ header, form, .field, .editor, .setting, .setting label, .setting>span, #colors,
 header { height:clamp(76px,10vh,100px) }
 .mark { width:32px; height:32px; background:var(--accent); border-radius:9px; stroke-width:3.3; margin-inline-end:10px }
 strong { font-size:1.14rem; font-weight:680; letter-spacing:-.045em }
-.release { font-size:.78rem; color:#626056; margin-inline:9px auto; font-variant-numeric:tabular-nums; white-space:nowrap }
-.release .byline { color:#716f65 }
+.release { font-size:.78rem; color:var(--muted); margin-inline:9px auto; font-variant-numeric:tabular-nums; white-space:nowrap }
+.release .byline { color:var(--muted) }
 svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
 button, select, input, #offline { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
-button, .language { border:0; background:transparent; min-height:44px; min-width:44px; justify-content:center; padding:0; border-radius:10px; position:relative }
+button, .language { border:0; background:transparent; min-height:var(--tap-min); min-width:var(--tap-min); justify-content:center; padding:0; border-radius:10px; position:relative; transition:background-color .15s ease, border-color .15s ease, transform .1s ease, filter .15s ease }
 .language { margin-inline-end:4px }
 select { opacity:0; position:absolute; inset:0; width:100%; height:100% }
-button:active { filter:brightness(.88) }
+button:active { filter:brightness(.9); transform:translateY(1px) }
 :focus-visible, .language:focus-within, .field:focus-within { outline:3px solid #926711; outline-offset:2px }
-#board { background:#131412; height:clamp(245px,42vh,450px); border-radius:24px; overflow:hidden; position:relative; color:white; isolation:isolate }
+#board :focus-visible, #projection :focus-visible { outline-color:var(--accent) }
+#board { background:#131412; height:clamp(245px,42vh,450px); border-radius:24px; overflow:hidden; position:relative; color:white; isolation:isolate; box-shadow:inset 0 0 0 1px #ffffff12, 0 12px 30px -18px #1314124a }
 canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
 #board { container-type:inline-size }
 .effects, #preview { position:absolute; bottom:14px; color:#eeeee9 }
 .effects { display:flex; left:16px; gap:6px; max-width:calc(100% - 90px) }
-.effects button { gap:6px; padding:0 10px; color:#dfdfdc; font-size:.82rem; font-weight:600; line-height:1.15; overflow-wrap:anywhere; background:#222320; border:1px solid #ffffff22; border-radius:22px }
+.effects button { gap:6px; padding:0 10px; color:#dfdfdc; font-size:.82rem; font-weight:600; line-height:1.15; overflow-wrap:anywhere; background:#222320cc; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid #ffffff26; border-radius:22px }
 .effects svg { width:18px; height:18px }
-.effects [aria-pressed=true] { color:var(--accent); background:#382e12; border-color:#ffcb3980 }
+.effects [aria-pressed=true] { color:var(--accent); background:#382e12e6; border-color:#ffcb3990; box-shadow:0 0 0 1px #ffcb3924 }
 @container (max-width:440px) {
   .effects { left:10px; gap:3px; max-width:calc(100% - 72px) }
   .effects button { font-size:.77rem; padding:0 7px }
@@ -53,7 +74,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
   .effects #led span { display:none }
 }
 .dots { width:18px; height:18px; background:radial-gradient(circle,currentColor 1.65px,transparent 2px) 0 0/6px 6px }
-#preview { right:18px; background:#ffffff18; border:1px solid #ffffff20; border-radius:50% }
+#preview { right:18px; background:#ffffff1f; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid #ffffff28; border-radius:50% }
 .play { fill:currentColor }
 .pause { stroke-width:3.5 }
 #preview[aria-pressed=true] .play, #preview[aria-pressed=false] .pause, #exit, .present .effects, .present #preview { display:none }
@@ -65,10 +86,10 @@ canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
 @keyframes fade { 70% {opacity:1} to {opacity:0} }
 .editor { gap:16px; margin-block:clamp(16px,2.8vh,28px) var(--gap) }
 .field, #show { height:62px; border-radius:15px; gap:14px }
-.field { background:white; border:1px solid #d8d7cf; flex:1; min-width:0; padding-inline:20px 10px; color:#74736b }
-#message { cursor:text; border:0; background:transparent; min-width:0; flex:1; outline:none; color:#252522; font-size:1.16rem; padding:0; height:100% }
+.field { background:white; border:1px solid #cfcec4; flex:1; min-width:0; padding-inline:20px 10px; color:#65645c; box-shadow:0 1px 2px #00000008; transition:border-color .15s ease, box-shadow .15s ease }
+#message { cursor:text; border:0; background:transparent; min-width:0; flex:1; outline:none; color:var(--ink); font-size:1.16rem; padding:0; height:100% }
 #clear:disabled { visibility:hidden }
-#show { background:var(--accent); font-size:1.08rem; font-weight:660; padding:0 30px; min-width:22%; max-width:45%; gap:10px; line-height:1.15 }
+#show { background:var(--accent); color:var(--accent-ink); font-size:1.08rem; font-weight:660; padding:0 30px; min-width:22%; max-width:45%; gap:10px; line-height:1.15; box-shadow:0 2px 6px -2px #92671145 }
 #show svg { stroke-width:2.3 }
 button:disabled { opacity:.45; cursor:default }
 .controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(40px,7vw,90px); row-gap:12px; padding:0 4px }
@@ -77,17 +98,21 @@ button:disabled { opacity:.45; cursor:default }
 .setting svg { width:21px; height:21px }
 .slider { padding-bottom:10px; border-bottom:1px solid var(--line); row-gap:5px }
 .slider.muted { opacity:.5 }
-output { font-size:.94rem; font-weight:550; color:#66655e; font-variant-numeric:tabular-nums }
-input[type=range] { appearance:none; -webkit-appearance:none; width:100%; height:44px; margin:0; background:transparent; --rail:linear-gradient(to right,#30312c var(--fill),#dbdad4 var(--fill)) }
+output { font-size:.94rem; font-weight:550; color:var(--muted); font-variant-numeric:tabular-nums }
+input[type=range] { appearance:none; -webkit-appearance:none; width:100%; height:var(--tap-min); margin:0; background:transparent; --rail:linear-gradient(to right,#30312c var(--fill),#dbdad4 var(--fill)) }
 input[type=range]:dir(rtl) { --rail:linear-gradient(to left,#30312c var(--fill),#dbdad4 var(--fill)) }
 input::-webkit-slider-runnable-track { background:var(--rail); height:5px; border-radius:5px }
 input::-moz-range-track { background:var(--rail); height:5px; border-radius:5px }
-input::-webkit-slider-thumb { appearance:none; margin-top:-9px; width:23px; height:23px; border-radius:50%; background:white; border:2px solid #30312c; box-shadow:0 2px 4px #0002 }
-input::-moz-range-thumb { width:19px; height:19px; border-radius:50%; background:white; border:2px solid #30312c }
+input::-webkit-slider-thumb { appearance:none; margin-top:-9px; width:23px; height:23px; border-radius:50%; background:white; border:2px solid #30312c; box-shadow:0 2px 4px #0002; transition:box-shadow .15s ease }
+input::-moz-range-thumb { width:19px; height:19px; border-radius:50%; background:white; border:2px solid #30312c; transition:box-shadow .15s ease }
+input[type=range]:hover::-webkit-slider-thumb { box-shadow:0 0 0 6px #ffcb3938, 0 2px 4px #0002 }
+input[type=range]:active::-webkit-slider-thumb { box-shadow:0 0 0 8px #ffcb394f, 0 2px 4px #0002 }
+input[type=range]:hover::-moz-range-thumb { box-shadow:0 0 0 6px #ffcb3938, 0 2px 4px #0002 }
+input[type=range]:active::-moz-range-thumb { box-shadow:0 0 0 8px #ffcb394f, 0 2px 4px #0002 }
 .palette, .motion { padding-top:10px; row-gap:6px }
 #colors { justify-content:space-between; width:min(100%,320px) }
 #colors button { flex:1; min-width:0 }
-#colors button::before { content:''; width:28px; height:28px; border-radius:50%; background:var(--ink); box-shadow:inset 0 0 0 1px #0002 }
+#colors button::before { content:''; width:28px; height:28px; border-radius:50%; background:var(--swatch); box-shadow:inset 0 0 0 1px #0002; transition:transform .12s ease }
 #colors [aria-pressed=true]::before { outline:2px solid #292925; outline-offset:3px }
 #colors button:nth-child(6) svg { stroke:white }
 #colors svg { position:absolute; width:18px; height:18px; stroke-width:3 }
@@ -96,25 +121,29 @@ input::-moz-range-thumb { width:19px; height:19px; border-radius:50%; background
 #directions button { flex:1; padding:0 6px; font-size:.93rem }
 #directions [aria-pressed=true] { background:white; box-shadow:0 1px 4px #0002 }
 @media (hover:hover) {
-  header button:hover, #clear:hover, #close:hover, #directions [aria-pressed=false]:hover,.language:hover, #shareApp:hover { background-color:#0000000b }
-  #show:hover { background-color:#ffc317 }
+  header button:hover, #clear:hover, #close:hover, #directions [aria-pressed=false]:hover,.language:hover { background-color:#0000000b }
+  #shareApp:hover { background-color:#e6e4db; border-color:#c6c4b9 }
+  #show:hover { background-color:var(--accent-hover) }
+  #offline:hover { background-color:var(--accent-hover) }
   .effects button:hover,#preview:hover { filter:brightness(1.2) }
 }
-dialog { color:inherit; width:min(92vw,30rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffefb; padding:0 22px 22px; overflow-wrap:anywhere }
-dialog::backdrop { background:#17171170 }
-form { position:sticky; top:0; background:inherit; padding-block:12px; justify-content:space-between }
+dialog { color:inherit; width:min(92vw,30rem); max-height:86dvh; overflow:auto; border:1px solid color-mix(in srgb, var(--ink) 8%, transparent); border-radius:18px; background:var(--surface); padding:0 22px 22px; overflow-wrap:anywhere; box-shadow:0 22px 54px -16px #17171148 }
+dialog::backdrop { background:#17171170; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px) }
+form { position:sticky; top:0; background:inherit; padding-block:12px; margin-bottom:10px; border-bottom:1px solid var(--line); justify-content:space-between }
 #close { font-size:1.75rem }
 h2 { margin:0; font-size:1.2rem }
 h3 { margin-bottom:.25rem; font-size:1rem }
 p { margin-top:.25rem }
 dialog p strong { font-size:inherit; letter-spacing:normal; font-weight:650 }
-#shareApp { display:flex; width:100%; min-height:44px; padding:10px 14px; margin:0 0 10px; background:#eeede7; border:1px solid #d8d7cf; border-radius:12px; font-weight:620; text-align:center }
-#shareStatus:not(:empty) { display:block; margin:-4px 0 10px; font-size:.9rem; color:#206150 }
-#offline { display:block; margin-top:1rem; text-align:center; background:var(--accent); text-decoration:none; font-weight:600; border-radius:12px; padding:12px }
+#shareApp { display:flex; width:100%; min-height:var(--tap-min); padding:10px 14px; margin:0 0 12px; gap:8px; background:#eeede7; border:1px solid #d4d2c8; border-radius:var(--radius); font-weight:620; text-align:center }
+#shareApp svg { width:18px; height:18px }
+.toast { position:fixed; left:50%; bottom:max(20px, env(safe-area-inset-bottom)); transform:translate(-50%, 10px); max-width:min(90vw, 24rem); padding:9px 18px; border-radius:999px; background:#222320; color:#f7f6f2; font-size:.92rem; font-weight:560; box-shadow:0 10px 28px -8px #00000066; opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:20; text-align:center }
+.toast.visible { opacity:1; transform:translate(-50%, 0) }
+#offline { display:block; margin-top:1rem; text-align:center; background:var(--accent); color:var(--accent-ink); text-decoration:none; font-weight:600; border-radius:var(--radius); padding:12px; transition:background-color .15s ease }
 #offline small { display:block; font-weight:450 }
 footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
 footer a,summary { color:inherit; cursor:pointer }
-#moreApps { display:flex; align-items:center; width:fit-content; min-height:44px; margin-top:.35rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; border-radius:8px; padding-inline:2px }
+#moreApps { display:flex; align-items:center; width:fit-content; min-height:var(--tap-min); margin-top:.35rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; border-radius:8px; padding-inline:2px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 @media (max-width:1050px) {
   .controls { column-gap:5vw }
@@ -165,7 +194,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .setting { flex-direction:row; align-content:center; align-items:center; justify-content:space-between; font-size:.9rem; border:0; padding:0; gap:2px }
   .setting label,.setting>span { gap:5px }
   .setting label svg,.setting>span svg { display:none }
-  input[type=range] { height:32px }
+  input[type=range] { height:38px }
   #directions,#colors { max-width:72%; min-width:0; flex:1 }
   #directions { padding:2px }
   #colors button::before { width:18px; height:18px }
@@ -271,9 +300,9 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 }
 
 #update:not([hidden]) {
-  display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
+  display: block; width: 100%; height: auto; min-height: var(--tap-min); padding: 10px 14px;
   font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
-  background: #206150; color: white; border: none; border-radius: 12px; cursor: pointer;
+  background: #206150; color: white; border: none; border-radius: var(--radius); cursor: pointer;
 }
 #update:disabled { opacity: .7 }
 #updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }
@@ -296,6 +325,38 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+#recovery {
+  position: fixed;
+  inset-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 30;
+  max-width: 34rem;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid #d4d2c8;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px -12px #17171155;
+}
+#recovery p { margin: 0; font-size: .92rem; flex: 1 1 14rem }
+.recovery-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto }
+.recovery-actions button { padding: 0 12px; background: #eeede7; border-radius: 10px; font-weight: 600; font-size: .9rem }
+.recovery-actions .primary { background: var(--accent); color: var(--accent-ink) }
+#recoveryClose { padding: 0; font-size: 1.4rem }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -374,8 +435,11 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <button id="shareApp" type="button" data-text="shareApp">Share this app</button>
-    <span id="shareStatus" role="status"></span>
+    <button id="shareApp" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="19" r="2.7"/><path d="m8.4 13.4 7.2 4.2m0-11.2-7.2 4.2"/></svg>
+      <span data-text="shareApp">Share this app</span>
+    </button>
+    <span id="shareStatus" class="toast" role="status" aria-live="polite" aria-atomic="true"></span>
     <p data-text="guide"></p>
     <p data-text="effectsHelp"></p>
     <p data-text="wallHelp"></p>
@@ -691,7 +755,16 @@ Apache License
       <button id="back" data-text="back"></button>
     </section>
     <p id="problem" role="alert"></p>
+    <span id="wallStatus" class="toast" role="status" aria-live="polite" aria-atomic="true"></span>
   </dialog>
+  <div id="recovery" role="alert" hidden>
+    <p id="recoveryText">Something went wrong. You can reload or reset saved settings.</p>
+    <div class="recovery-actions">
+      <button id="recoveryReset" type="button">Reset settings</button>
+      <button id="recoveryReload" type="button" class="primary">Reload</button>
+      <button id="recoveryClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
   <div id="projection" hidden dir="ltr">
     <canvas id="wide"></canvas>
     <button id="projectionExit"></button>
@@ -703,7 +776,7 @@ Apache License
     </div>
   </div>
 <script>
-const RELEASE = 'v015';
+const RELEASE = 'v016';
 </script>
 <script>
 'use strict';
@@ -2088,6 +2161,27 @@ for (const [code,labels] of Object.entries({
   "vi": { "shareApp": "Chia sẻ ứng dụng này", "shareCopied": "Đã sao chép liên kết.", "shareFailed": "Không thể sao chép liên kết." },
   "th": { "shareApp": "แชร์แอปนี้", "shareCopied": "คัดลอกลิงก์แล้ว", "shareFailed": "ไม่สามารถคัดลอกลิงก์ได้" }
 })) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": { "errorHint": "Something went wrong. You can reload or reset saved settings.", "errorReset": "Reset settings", "errorReload": "Reload" },
+  "zh-TW": { "errorHint": "發生未預期的錯誤，可重新載入或重設已存設定。", "errorReset": "重設設定", "errorReload": "重新載入" },
+  "zh-CN": { "errorHint": "发生意外错误，可重新加载或重置已存设置。", "errorReset": "重置设置", "errorReload": "重新加载" },
+  "ja": { "errorHint": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。", "errorReset": "設定をリセット", "errorReload": "再読み込み" },
+  "ko": { "errorHint": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.", "errorReset": "설정 초기화", "errorReload": "새로고침" },
+  "es": { "errorHint": "Se produjo un error inesperado. Puedes recargar o restablecer los ajustes guardados.", "errorReset": "Restablecer", "errorReload": "Recargar" },
+  "pt": { "errorHint": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações.", "errorReset": "Redefinir", "errorReload": "Recarregar" },
+  "fr": { "errorHint": "Une erreur inattendue s’est produite. Rechargez la page ou réinitialisez les réglages.", "errorReset": "Réinitialiser", "errorReload": "Recharger" },
+  "de": { "errorHint": "Ein unerwarteter Fehler ist aufgetreten. Seite neu laden oder Einstellungen zurücksetzen.", "errorReset": "Zurücksetzen", "errorReload": "Neu laden" },
+  "it": { "errorHint": "Si è verificato un errore imprevisto. Ricarica la pagina o reimposta le impostazioni.", "errorReset": "Reimposta", "errorReload": "Ricarica" },
+  "ru": { "errorHint": "Произошла непредвиденная ошибка. Перезагрузите страницу или сбросьте настройки.", "errorReset": "Сбросить", "errorReload": "Перезагрузить" },
+  "tr": { "errorHint": "Beklenmeyen bir hata oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.", "errorReset": "Ayarları sıfırla", "errorReload": "Yenile" },
+  "ar": { "errorHint": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة تعيين الإعدادات.", "errorReset": "إعادة التعيين", "errorReload": "إعادة التحميل" },
+  "hi": { "errorHint": "कोई अनपेक्षित त्रुटि हुई। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।", "errorReset": "सेटिंग रीसेट करें", "errorReload": "पुनः लोड करें" },
+  "bn": { "errorHint": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। রিলোড করুন বা সংরক্ষিত সেটিংস রিসেট করুন।", "errorReset": "সেটিংস রিসেট", "errorReload": "রিলোড" },
+  "id": { "errorHint": "Terjadi kesalahan tak terduga. Muat ulang halaman atau atur ulang setelan.", "errorReset": "Reset setelan", "errorReload": "Muat ulang" },
+  "vi": { "errorHint": "Đã xảy ra lỗi ngoài ý muốn. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.", "errorReset": "Đặt lại", "errorReload": "Tải lại" },
+  "th": { "errorHint": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดซ้ำหรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้", "errorReset": "รีเซ็ตการตั้งค่า", "errorReload": "โหลดซ้ำ" }
+})) Object.assign(messages[code],labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -2397,6 +2491,86 @@ const language = el('language');
 const dialog = document.querySelector('dialog');
 const message = el('message');
 
+// Defensive error escape hatch so unexpected failures never trap users on a blank screen.
+const recovery = el('recovery');
+function showRecovery() {
+  if (!recovery || !recovery.hidden) return;
+  const text = typeof t === 'object' && t ? t : null;
+  el('recoveryText').textContent = text?.errorHint || 'Something went wrong. You can reload or reset saved settings.';
+  el('recoveryReset').textContent = text?.errorReset || 'Reset settings';
+  el('recoveryReload').textContent = text?.errorReload || 'Reload';
+  recovery.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (typeof event?.message === 'string' && /ResizeObserver loop/i.test(event.message)) return;
+  showRecovery();
+});
+window.addEventListener('unhandledrejection', event => {
+  const name = event?.reason?.name;
+  if (name === 'AbortError' || name === 'NotAllowedError') return;
+  showRecovery();
+});
+el('recoveryReset')?.addEventListener('click', () => {
+  try { localStorage.removeItem(storageKey); } catch {}
+  location.reload();
+});
+el('recoveryReload')?.addEventListener('click', () => location.reload());
+el('recoveryClose')?.addEventListener('click', () => { if (recovery) recovery.hidden = true; });
+
+function readSavedLanguage() {
+  let raw;
+  try { raw = localStorage.getItem(storageKey); } catch { return; }
+  if (!raw) return;
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === 'object' && parsed.schemaVersion === 1) {
+        return matchLanguage(parsed.lang);
+      }
+    } catch {
+      try { localStorage.removeItem(storageKey); } catch {}
+      return;
+    }
+    return;
+  }
+  return matchLanguage(trimmed);
+}
+function writeSavedLanguage(code) {
+  try {
+    if (code) localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: 1, lang: code }));
+    else localStorage.removeItem(storageKey);
+  } catch {}
+}
+
+const toastTimers = new WeakMap();
+function showToast(node, text, key) {
+  if (!node) return;
+  const prev = toastTimers.get(node);
+  if (prev) { clearTimeout(prev.hide); clearTimeout(prev.clear); }
+  if (key) node.dataset.text = key;
+  else delete node.dataset.text;
+  node.textContent = text;
+  node.classList.add('visible');
+  const hide = setTimeout(() => {
+    node.classList.remove('visible');
+    const clear = setTimeout(() => {
+      node.textContent = '';
+      delete node.dataset.text;
+    }, 220);
+    toastTimers.set(node, { hide: 0, clear });
+  }, 1800);
+  toastTimers.set(node, { hide, clear: 0 });
+}
+function hideToast(node) {
+  if (!node) return;
+  const prev = toastTimers.get(node);
+  if (prev) { clearTimeout(prev.hide); clearTimeout(prev.clear); }
+  node.classList.remove('visible');
+  node.textContent = '';
+  delete node.dataset.text;
+}
+
 // A software keyboard can shrink the visible area without resizing the page.
 if (window.visualViewport) {
   const view = window.visualViewport;
@@ -2420,7 +2594,7 @@ if (window.visualViewport) {
       const field = document.activeElement;
       if (!panel.contains(field) || !field.matches('input')) return;
       const bounds = panel.getBoundingClientRect();
-      const row = field.closest('.pair').getBoundingClientRect();
+      const row = (field.closest('.pair') || field).getBoundingClientRect();
       const area = row.height + 12 <= bounds.height ? row : field.getBoundingClientRect();
       if (area.top < bounds.top + 6) panel.scrollTop += area.top - bounds.top - 6;
       else if (area.bottom > bounds.bottom - 6) panel.scrollTop += area.bottom - bounds.bottom + 6;
@@ -2468,8 +2642,7 @@ const board = el('board');
 const sign = createSign(el('screen'));
 const palette = ['#ff2720','#ff9200','#ffed00','#00fa55','#00edff','#3374ff','#ff20ab','#ffffff'];
 const directions = ['left','still','right'];
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLanguage();
 let t, color = 0, direction = 'left', led = true, running = false, presenting = false;
 let blink = false, border = false;
 let wakeLock;
@@ -2517,7 +2690,7 @@ function render() {
 
 palette.forEach((ink,i) => {
   const button = document.createElement('button');
-  button.style.setProperty('--ink', ink);
+  button.style.setProperty('--swatch', ink);
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
   button.onclick = () => { color = i; render(); };
   el('colors').append(button);
@@ -2584,7 +2757,17 @@ function present(on) {
 el('show').onclick = () => present(true);
 el('exit').onclick = () => present(false);
 document.addEventListener('keydown', event => {
-  if (presenting && event.key === 'Escape') present(false);
+  if (presenting && event.key === 'Escape') {
+    present(false);
+    return;
+  }
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === '?' && !presenting && el('projection').hidden && !dialog.open && !el('wall').open) {
+    const target = event.target;
+    if (target && (target.matches?.('input, textarea, select') || target.isContentEditable)) return;
+    event.preventDefault();
+    el('help').click();
+  }
 });
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement !== board) present(false);
@@ -2625,6 +2808,10 @@ function translate() {
     else node.textContent = t[key];
   }
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
+  if (el('recoveryText')) el('recoveryText').textContent = t.errorHint;
+  if (el('recoveryReset')) el('recoveryReset').textContent = t.errorReset;
+  if (el('recoveryReload')) el('recoveryReload').textContent = t.errorReload;
+  if (el('recoveryClose')) el('recoveryClose').setAttribute('aria-label', t.close);
   message.placeholder = t.message;
   for (const id of ['blink','border']) {
     el(id).setAttribute('aria-label', t[id]);
@@ -2636,10 +2823,7 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  writeSavedLanguage(choice);
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -2648,18 +2832,12 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-let shareTimer;
 el('shareApp').onclick = async () => {
   const shareURL = choice
     ? 'https://peterkuo.github.io/scrolling-text/?lang=' + encodeURIComponent(choice)
     : 'https://peterkuo.github.io/scrolling-text/';
   const status = el('shareStatus');
-  const note = key => {
-    clearTimeout(shareTimer);
-    status.dataset.text = key;
-    status.textContent = t[key];
-    shareTimer = setTimeout(() => { status.textContent = ''; delete status.dataset.text; }, 3000);
-  };
+  const note = key => showToast(status, t[key], key);
   if (navigator.share) {
     try {
       await navigator.share({ title: document.title, url: shareURL });
@@ -2689,9 +2867,7 @@ el('shareApp').onclick = async () => {
 };
 el('help').onclick = () => { dialog.showModal(); animate(); };
 dialog.onclose = () => {
-  clearTimeout(shareTimer);
-  el('shareStatus').textContent = '';
-  delete el('shareStatus').dataset.text;
+  hideToast(el('shareStatus'));
   animate();
 };
 translate();
@@ -15466,7 +15642,8 @@ function localRoom(update,receive) {
     refresh();
   };
   el('gap').onchange=()=>{
-    const v=Number(el('gap').value);
+    const raw=el('gap').value.trim();
+    const v=raw===''?NaN:Number(raw);
     if (Number.isFinite(v)) state.gap=Math.min(60,Math.max(0,v));
     el('gap').value=state.gap;
     configure();
@@ -15653,13 +15830,23 @@ function localRoom(update,receive) {
   };
   el('back').onclick=()=>{ room.cancel(); setup(); refresh(); };
   code.onfocus=()=>code.select();
+  let copyTimer;
+  function copiedFeedback() {
+    clearTimeout(copyTimer);
+    el('copy').textContent='✓';
+    showToast(el('wallStatus'),t.shareCopied,'shareCopied');
+    copyTimer=setTimeout(()=>{
+      if (code.readOnly && !el('transfer').hidden) el('copy').textContent=t.copy;
+    },1800);
+  }
   async function copy() {
     code.select();
     try {
       await navigator.clipboard.writeText(code.value);
-      el('copy').textContent='✓';
+      copiedFeedback();
     } catch {
-      if (document.execCommand('copy')) el('copy').textContent='✓';
+      if (document.execCommand('copy')) copiedFeedback();
+      else showToast(el('wallStatus'),t.shareFailed,'shareFailed');
     }
   }
   el('copy').addEventListener('click',()=>{ if (code.readOnly) copy(); });

@@ -1380,3 +1380,24 @@ for (const [code,labels] of Object.entries({
   "vi": { "shareApp": "Chia sẻ ứng dụng này", "shareCopied": "Đã sao chép liên kết.", "shareFailed": "Không thể sao chép liên kết." },
   "th": { "shareApp": "แชร์แอปนี้", "shareCopied": "คัดลอกลิงก์แล้ว", "shareFailed": "ไม่สามารถคัดลอกลิงก์ได้" }
 })) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": { "errorHint": "Something went wrong. You can reload or reset saved settings.", "errorReset": "Reset settings", "errorReload": "Reload" },
+  "zh-TW": { "errorHint": "發生未預期的錯誤，可重新載入或重設已存設定。", "errorReset": "重設設定", "errorReload": "重新載入" },
+  "zh-CN": { "errorHint": "发生意外错误，可重新加载或重置已存设置。", "errorReset": "重置设置", "errorReload": "重新加载" },
+  "ja": { "errorHint": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。", "errorReset": "設定をリセット", "errorReload": "再読み込み" },
+  "ko": { "errorHint": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.", "errorReset": "설정 초기화", "errorReload": "새로고침" },
+  "es": { "errorHint": "Se produjo un error inesperado. Puedes recargar o restablecer los ajustes guardados.", "errorReset": "Restablecer", "errorReload": "Recargar" },
+  "pt": { "errorHint": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações.", "errorReset": "Redefinir", "errorReload": "Recarregar" },
+  "fr": { "errorHint": "Une erreur inattendue s’est produite. Rechargez la page ou réinitialisez les réglages.", "errorReset": "Réinitialiser", "errorReload": "Recharger" },
+  "de": { "errorHint": "Ein unerwarteter Fehler ist aufgetreten. Seite neu laden oder Einstellungen zurücksetzen.", "errorReset": "Zurücksetzen", "errorReload": "Neu laden" },
+  "it": { "errorHint": "Si è verificato un errore imprevisto. Ricarica la pagina o reimposta le impostazioni.", "errorReset": "Reimposta", "errorReload": "Ricarica" },
+  "ru": { "errorHint": "Произошла непредвиденная ошибка. Перезагрузите страницу или сбросьте настройки.", "errorReset": "Сбросить", "errorReload": "Перезагрузить" },
+  "tr": { "errorHint": "Beklenmeyen bir hata oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.", "errorReset": "Ayarları sıfırla", "errorReload": "Yenile" },
+  "ar": { "errorHint": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة تعيين الإعدادات.", "errorReset": "إعادة التعيين", "errorReload": "إعادة التحميل" },
+  "hi": { "errorHint": "कोई अनपेक्षित त्रुटि हुई। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।", "errorReset": "सेटिंग रीसेट करें", "errorReload": "पुनः लोड करें" },
+  "bn": { "errorHint": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। রিলোড করুন বা সংরক্ষিত সেটিংস রিসেট করুন।", "errorReset": "সেটিংস রিসেট", "errorReload": "রিলোড" },
+  "id": { "errorHint": "Terjadi kesalahan tak terduga. Muat ulang halaman atau atur ulang setelan.", "errorReset": "Reset setelan", "errorReload": "Muat ulang" },
+  "vi": { "errorHint": "Đã xảy ra lỗi ngoài ý muốn. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.", "errorReset": "Đặt lại", "errorReload": "Tải lại" },
+  "th": { "errorHint": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดซ้ำหรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้", "errorReset": "รีเซ็ตการตั้งค่า", "errorReload": "โหลดซ้ำ" }
+})) Object.assign(messages[code],labels);

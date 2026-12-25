@@ -1,5 +1,25 @@
 # scrolling-text 接手紀錄
 
+## v016 · R2 規範升級、UI 打磨、CI 與穩健性修補
+
+- **四層知識庫**：將 `docs/KNOWLEDGE.md` 升級為最新四層黃金結構（願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 近期收件區），保留全部既有憲法與決策並壓縮至約 60 行。
+- **防禦性前端與穩健性**：
+  - `app.js`：`readSavedLanguage()` / `writeSavedLanguage()` 以 `try/catch` 安全包裝 `localStorage`（維持 `webScrollingText.language` 鍵名，寫入 `{ schemaVersion: 1, lang }`，向後相容舊純字串，遇損毀 JSON 安全清除降級，且符合 `tools/history.mjs` 封存正則隔離）。
+  - 新增全域 `error`（忽略 `ResizeObserver loop`）與 `unhandledrejection` 逃生出口 `#recovery`（低調提示＋「重設設定／重新載入／關閉」，支援 18 語系 `errorHint`/`errorReset`/`errorReload`）。
+  - 維持 Zero CDN Drift（`offline.html` 僅保留精準白名單 `#moreApps` 連結，零外部執行期依賴）。
+- **系列一致性與 UI 專業打磨**：
+  - `style.css`：補齊共用 Design Tokens（`--bg`/`--surface`/`--ink`/`--muted`/`--accent`/`--accent-hover`/`--accent-ink`/`--line`/`--radius`/`--tap-min`）、`@media (prefers-reduced-motion: reduce)`、深底焦點環（`#board`/`#projection` 用 `--accent`）、細緻質感（`#board` 內光影、`.effects`/`#preview` 毛玻璃、`.field`/`#show` 微立體與按壓回饋、滑桿圓點 hover/active 光暈、彈窗邊框陰影與頂列分隔線）；將色票局部變數 `--ink` 改名 `--swatch` 以免與全域 `--ink` 衝突。
+  - `index.html`：補齊 Open Graph（`og:type`/`og:title`/`og:description`/`og:url`/`og:image`）；`#shareApp` 維持置於「？」頂端（`help-top`，守住主頁極簡與窄螢幕頂列空間）並加入內嵌分享圖示。
+  - **微互動契約**：`#shareStatus` 與新增 `#wallStatus` 改為 top-layer 浮動 `.toast`（0px 版面位移、1.8 秒自動淡出），`#copy` 按鈕 1.8 秒後自動恢復文字；新增全域 `?` 快捷鍵開說明（輸入欄／播放／彈窗中不搶鍵），搭配既有 `Esc` 與 `Ctrl/⌘+S`。
+- **抓出並修復的 Bug**：
+  - `panels.js` `#gap`：`<input type="number">` 輸入非數字或清空時瀏覽器回傳 `''`，原 `Number('') === 0` 會誤把間距重設為 `0`；改為先檢查 `raw === ''` 才保留原值。
+  - `app.js` `fitPanel()`：`field.closest('.pair')` 補 `|| field` 防空參考；色票 `--ink` 改 `--swatch` 防止打勾圖示與點色同色不可見。
+- **CI 與封存**：
+  - 封存 `v015`（`20eebd67d0260ded11da8470b2f3fbf862e66b48`）至 `history/v015.html` 與 `history/index.json`，並以 `node tools/offline.mjs` 重建 `v016` 離線單檔。
+  - `tools/preview.mjs` 匯出 `isAllowedPreviewFile` 並保留直接執行相容性；新增 `tools/smoke.mjs` 與 `.github/workflows/verify.yml`（含靜態驗證、無頭瀏覽器桌機／手機煙霧測試與部署後 Pages 檢查）。
+- **本機驗證**：`node --test tools/verify.mjs` **26/26 通過**；所有 `.js` 與 `tools/preview.mjs`/`tools/smoke.mjs` `node --check` 通過；無頭 Edge（CDP，暫存腳本已刪）通過 `desktop-1280x800`、`mobile-390x844`、`narrow-320x568`、`land-844x390`、`rtl-ar-390x844` 及 `file://` `offline.html`（0 `console.error`/`pageerror`/失敗請求、0 溢位、Toast 0px 位移與 1.8s 淡出、版本歷史含 `v015`、損毀 JSON 自動復原、`#recovery` 觸發與關閉、`Ctrl+S`/`?`/`Esc`）。
+- **待測項目**：iPhone／iPad Safari、Android Chrome 實機檢視 `v016` 質感與 `#recovery`/`.toast`、主畫面手動更新與離線冷啟動、跨裝置 Wi-Fi WebRTC 配對與接縫、GitHub Actions 首次執行結果與 18 語系 `error*` 母語校對。
+
 ## v015 · R053 說明頂端分享鍵、R034 重點粗體與多機穩定性修補
 
 - **R053 分享按鈕**：歸類為「純個人即時工具」，將通用分享按鈕（`#shareApp`，最小高 `44px`，18 語系）置於「？」說明頁頂端顯眼處，守住主畫面極簡；僅分享公開網址（含手動選取語系參數，不帶訊息與片段），優先 `navigator.share`、備援剪貼簿複製並顯示 `#shareStatus`，離線單檔同可用。

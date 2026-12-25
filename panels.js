@@ -192,7 +192,8 @@
     refresh();
   };
   el('gap').onchange=()=>{
-    const v=Number(el('gap').value);
+    const raw=el('gap').value.trim();
+    const v=raw===''?NaN:Number(raw);
     if (Number.isFinite(v)) state.gap=Math.min(60,Math.max(0,v));
     el('gap').value=state.gap;
     configure();
@@ -379,13 +380,23 @@
   };
   el('back').onclick=()=>{ room.cancel(); setup(); refresh(); };
   code.onfocus=()=>code.select();
+  let copyTimer;
+  function copiedFeedback() {
+    clearTimeout(copyTimer);
+    el('copy').textContent='✓';
+    showToast(el('wallStatus'),t.shareCopied,'shareCopied');
+    copyTimer=setTimeout(()=>{
+      if (code.readOnly && !el('transfer').hidden) el('copy').textContent=t.copy;
+    },1800);
+  }
   async function copy() {
     code.select();
     try {
       await navigator.clipboard.writeText(code.value);
-      el('copy').textContent='✓';
+      copiedFeedback();
     } catch {
-      if (document.execCommand('copy')) el('copy').textContent='✓';
+      if (document.execCommand('copy')) copiedFeedback();
+      else showToast(el('wallStatus'),t.shareFailed,'shareFailed');
     }
   }
   el('copy').addEventListener('click',()=>{ if (code.readOnly) copy(); });

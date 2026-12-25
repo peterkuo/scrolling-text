@@ -6,6 +6,86 @@ const language = el('language');
 const dialog = document.querySelector('dialog');
 const message = el('message');
 
+// Defensive error escape hatch so unexpected failures never trap users on a blank screen.
+const recovery = el('recovery');
+function showRecovery() {
+  if (!recovery || !recovery.hidden) return;
+  const text = typeof t === 'object' && t ? t : null;
+  el('recoveryText').textContent = text?.errorHint || 'Something went wrong. You can reload or reset saved settings.';
+  el('recoveryReset').textContent = text?.errorReset || 'Reset settings';
+  el('recoveryReload').textContent = text?.errorReload || 'Reload';
+  recovery.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (typeof event?.message === 'string' && /ResizeObserver loop/i.test(event.message)) return;
+  showRecovery();
+});
+window.addEventListener('unhandledrejection', event => {
+  const name = event?.reason?.name;
+  if (name === 'AbortError' || name === 'NotAllowedError') return;
+  showRecovery();
+});
+el('recoveryReset')?.addEventListener('click', () => {
+  try { localStorage.removeItem(storageKey); } catch {}
+  location.reload();
+});
+el('recoveryReload')?.addEventListener('click', () => location.reload());
+el('recoveryClose')?.addEventListener('click', () => { if (recovery) recovery.hidden = true; });
+
+function readSavedLanguage() {
+  let raw;
+  try { raw = localStorage.getItem(storageKey); } catch { return; }
+  if (!raw) return;
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === 'object' && parsed.schemaVersion === 1) {
+        return matchLanguage(parsed.lang);
+      }
+    } catch {
+      try { localStorage.removeItem(storageKey); } catch {}
+      return;
+    }
+    return;
+  }
+  return matchLanguage(trimmed);
+}
+function writeSavedLanguage(code) {
+  try {
+    if (code) localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: 1, lang: code }));
+    else localStorage.removeItem(storageKey);
+  } catch {}
+}
+
+const toastTimers = new WeakMap();
+function showToast(node, text, key) {
+  if (!node) return;
+  const prev = toastTimers.get(node);
+  if (prev) { clearTimeout(prev.hide); clearTimeout(prev.clear); }
+  if (key) node.dataset.text = key;
+  else delete node.dataset.text;
+  node.textContent = text;
+  node.classList.add('visible');
+  const hide = setTimeout(() => {
+    node.classList.remove('visible');
+    const clear = setTimeout(() => {
+      node.textContent = '';
+      delete node.dataset.text;
+    }, 220);
+    toastTimers.set(node, { hide: 0, clear });
+  }, 1800);
+  toastTimers.set(node, { hide, clear: 0 });
+}
+function hideToast(node) {
+  if (!node) return;
+  const prev = toastTimers.get(node);
+  if (prev) { clearTimeout(prev.hide); clearTimeout(prev.clear); }
+  node.classList.remove('visible');
+  node.textContent = '';
+  delete node.dataset.text;
+}
+
 // A software keyboard can shrink the visible area without resizing the page.
 if (window.visualViewport) {
   const view = window.visualViewport;
@@ -29,7 +109,7 @@ if (window.visualViewport) {
       const field = document.activeElement;
       if (!panel.contains(field) || !field.matches('input')) return;
       const bounds = panel.getBoundingClientRect();
-      const row = field.closest('.pair').getBoundingClientRect();
+      const row = (field.closest('.pair') || field).getBoundingClientRect();
       const area = row.height + 12 <= bounds.height ? row : field.getBoundingClientRect();
       if (area.top < bounds.top + 6) panel.scrollTop += area.top - bounds.top - 6;
       else if (area.bottom > bounds.bottom - 6) panel.scrollTop += area.bottom - bounds.bottom + 6;
@@ -77,8 +157,7 @@ const board = el('board');
 const sign = createSign(el('screen'));
 const palette = ['#ff2720','#ff9200','#ffed00','#00fa55','#00edff','#3374ff','#ff20ab','#ffffff'];
 const directions = ['left','still','right'];
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLanguage();
 let t, color = 0, direction = 'left', led = true, running = false, presenting = false;
 let blink = false, border = false;
 let wakeLock;
@@ -126,7 +205,7 @@ function render() {
 
 palette.forEach((ink,i) => {
   const button = document.createElement('button');
-  button.style.setProperty('--ink', ink);
+  button.style.setProperty('--swatch', ink);
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
   button.onclick = () => { color = i; render(); };
   el('colors').append(button);
@@ -193,7 +272,17 @@ function present(on) {
 el('show').onclick = () => present(true);
 el('exit').onclick = () => present(false);
 document.addEventListener('keydown', event => {
-  if (presenting && event.key === 'Escape') present(false);
+  if (presenting && event.key === 'Escape') {
+    present(false);
+    return;
+  }
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === '?' && !presenting && el('projection').hidden && !dialog.open && !el('wall').open) {
+    const target = event.target;
+    if (target && (target.matches?.('input, textarea, select') || target.isContentEditable)) return;
+    event.preventDefault();
+    el('help').click();
+  }
 });
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement !== board) present(false);
@@ -234,6 +323,10 @@ function translate() {
     else node.textContent = t[key];
   }
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
+  if (el('recoveryText')) el('recoveryText').textContent = t.errorHint;
+  if (el('recoveryReset')) el('recoveryReset').textContent = t.errorReset;
+  if (el('recoveryReload')) el('recoveryReload').textContent = t.errorReload;
+  if (el('recoveryClose')) el('recoveryClose').setAttribute('aria-label', t.close);
   message.placeholder = t.message;
   for (const id of ['blink','border']) {
     el(id).setAttribute('aria-label', t[id]);
@@ -245,10 +338,7 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  writeSavedLanguage(choice);
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -257,18 +347,12 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-let shareTimer;
 el('shareApp').onclick = async () => {
   const shareURL = choice
     ? 'https://peterkuo.github.io/scrolling-text/?lang=' + encodeURIComponent(choice)
     : 'https://peterkuo.github.io/scrolling-text/';
   const status = el('shareStatus');
-  const note = key => {
-    clearTimeout(shareTimer);
-    status.dataset.text = key;
-    status.textContent = t[key];
-    shareTimer = setTimeout(() => { status.textContent = ''; delete status.dataset.text; }, 3000);
-  };
+  const note = key => showToast(status, t[key], key);
   if (navigator.share) {
     try {
       await navigator.share({ title: document.title, url: shareURL });
@@ -298,9 +382,7 @@ el('shareApp').onclick = async () => {
 };
 el('help').onclick = () => { dialog.showModal(); animate(); };
 dialog.onclose = () => {
-  clearTimeout(shareTimer);
-  el('shareStatus').textContent = '';
-  delete el('shareStatus').dataset.text;
+  hideToast(el('shareStatus'));
   animate();
 };
 translate();
