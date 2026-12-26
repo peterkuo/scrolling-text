@@ -157,8 +157,9 @@ const board = el('board');
 const sign = createSign(el('screen'));
 const palette = ['#ff2720','#ff9200','#ffed00','#00fa55','#00edff','#3374ff','#ff20ab','#ffffff'];
 const directions = ['left','still','right'];
+const reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLanguage();
-let t, color = 0, direction = 'left', led = true, running = false, presenting = false;
+let t, color = 0, direction = 'left', led = true, running = !reducedMotion, presenting = false;
 let blink = false, border = false;
 let wakeLock;
 el('version').textContent = RELEASE;
@@ -194,12 +195,13 @@ function animate() {
   sign.play((presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden, speed.value / 100);
 }
 
-function render() {
+function render(preserve = false) {
   controls();
   sign.render({
     text:message.value.trim(), rtl:getComputedStyle(message).direction === 'rtl',
     direction, color:palette[color], led, blink, border, size:Number(size.value), speed:speed.value / 100,
-    presenting, running:(presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden
+    presenting, running:(presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden,
+    preserve:!!preserve
   });
 }
 
@@ -207,32 +209,39 @@ palette.forEach((ink,i) => {
   const button = document.createElement('button');
   button.style.setProperty('--swatch', ink);
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
-  button.onclick = () => { color = i; render(); };
+  button.onclick = () => { color = i; render(true); };
   el('colors').append(button);
 });
 for (const id of directions) el(id).onclick = () => {
   direction = id;
   running = (id !== 'still' || blink || border) && !!message.value.trim();
-  render();
+  render(false);
 };
-el('led').onclick = () => { led = !led; render(); };
+el('led').onclick = () => { led = !led; render(true); };
 function toggleEffect(id) {
   if (id === 'blink') blink = !blink;
   else border = !border;
   if (blink || border) running = !!message.value.trim();
   else if (direction === 'still') running = false;
-  render();
+  render(true);
 }
 el('blink').onclick = () => toggleEffect('blink');
 el('border').onclick = () => toggleEffect('border');
-el('preview').onclick = () => { running = !running; controls(); animate(); };
+function togglePreview() {
+  if (el('preview').disabled) return;
+  running = !running;
+  controls();
+  animate();
+}
+el('preview').onclick = togglePreview;
+el('screen').onclick = () => { if (!presenting) togglePreview(); };
 speed.oninput = () => { controls(); animate(); };
-size.oninput = render;
+size.oninput = () => render(true);
 // Select the example once so the first keystroke replaces it.
 message.addEventListener('focus', () => {
   if (message.value === message.defaultValue) message.select();
 }, {once:true});
-message.oninput = () => { running = false; render(); };
+message.oninput = () => render(true);
 el('clear').onclick = () => { message.value = ''; message.oninput(); message.focus(); };
 message.onkeydown = event => {
   if (event.key === 'Enter' && !event.isComposing) {
@@ -251,9 +260,39 @@ async function keepAwake() {
   } catch { /* The display still works if the system denies a wake lock. */ }
 }
 
+function createExitGuard(button, onExit) {
+  let armed = false, timer = 0;
+  function reset() {
+    clearTimeout(timer);
+    timer = 0;
+    armed = false;
+    button.classList.remove('armed', 'quiet');
+  }
+  button.onclick = () => {
+    if (armed) {
+      reset();
+      onExit();
+      return;
+    }
+    armed = true;
+    button.classList.remove('quiet');
+    button.classList.add('armed');
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      armed = false;
+      timer = 0;
+      button.classList.remove('armed');
+      button.classList.add('quiet');
+    }, 2500);
+  };
+  return { reset };
+}
+const exitGuard = createExitGuard(el('exit'), () => present(false));
+
 function present(on) {
   if (presenting === on) return;
   presenting = on;
+  exitGuard.reset();
   document.body.classList.toggle('present', on);
   for (const child of document.querySelectorAll('main > :not(#board)')) child.inert = on;
   if (on) {
@@ -267,10 +306,9 @@ function present(on) {
     wakeLock = null;
     el('show').focus({preventScroll:true});
   }
-  render();
+  render(false);
 }
 el('show').onclick = () => present(true);
-el('exit').onclick = () => present(false);
 document.addEventListener('keydown', event => {
   if (presenting && event.key === 'Escape') {
     present(false);
@@ -289,7 +327,7 @@ document.addEventListener('fullscreenchange', () => {
   else if (!presenting) document.exitFullscreen().catch(() => {});
 });
 document.addEventListener('visibilitychange', () => { animate(); keepAwake(); });
-new ResizeObserver(render).observe(el('screen'));
+new ResizeObserver(() => render(true)).observe(el('screen'));
 
 function emphasizeHelp(node, text) {
   const keys = [t.show, t.still, 'LED', 'Esc', t.blink, t.border, t.wall, t.invite, t.live, 'Wi-Fi'].filter(Boolean);
@@ -317,6 +355,10 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','close','message','clear','left','right','exit','led','wallOpen','wallClose','projectionExit','wallText'])
     el(id).setAttribute('aria-label',t[({wallOpen:"wall",wallClose:"close",projectionExit:"exit",wallText:"message"})[id] || id]);
+  for (const id of ['exit','projectionExit']) {
+    el(id).dataset.hint = t.exit;
+    el(id).dataset.confirm = t.exitConfirm;
+  }
   for (const node of document.querySelectorAll('[data-text]')) {
     const key = node.dataset.text;
     if (key === 'guide' || key === 'effectsHelp' || key === 'wallHelp') emphasizeHelp(node, t[key]);

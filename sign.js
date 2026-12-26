@@ -4,7 +4,7 @@
 // complete character legible in portrait. Still mode must fit the whole line.
 function layout(width, height, units, percent, still, presenting, inkHeight = 1) {
   const preview = width * .89 / Math.max(3, Math.min(units, 8));
-  const available = presenting ? height : Math.max(40, height - 104);
+  const available = presenting ? height : Math.max(40, height - Math.min(88, height * .42));
   const heightLimit = available * .94 / Math.max(.58, inkHeight);
   const limit = presenting ? Math.min(heightLimit, width * .94) : Math.min(heightLimit, preview);
   const font = Math.min(limit, still ? width * .93 / units : Infinity) * percent / 100;
@@ -162,7 +162,7 @@ function createSign(canvas) {
       ctx.rect(0, 0, width, height);
       ctx.clip();
     }
-    if (!state.presenting) ctx.translate(0, -12);
+    if (!state.presenting) ctx.translate(0, -Math.round(Math.min(12, height * .05)));
     if (state.blink) ctx.globalAlpha = brightness(elapsed);
     paint(offset);
     if (offset + repeat < width) paint(offset + repeat);
@@ -211,8 +211,13 @@ function createSign(canvas) {
   }
 
   function render(options) {
+    const prevState = state;
+    const prevOffset = offset;
+    const prevElapsed = elapsed;
+    const prevRepeat = repeat;
+    const preserve = !!options.preserve && !!prevState && !options.view && !prevState.view && !options.presenting && !prevState.presenting;
     state = options;
-    elapsed = 0;
+    elapsed = preserve ? prevElapsed : 0;
     view = state.view;
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
     const w = view?.width || cw, h = view?.height || ch;
@@ -244,7 +249,16 @@ function createSign(canvas) {
       const ratio = units * 100 / (m.width || 100);
       view.stretch = [ratio, inkHeight / localInk];
     }
-    offset = startPosition(width, length, state.direction);
+    if (preserve && prevState.direction === state.direction && !still && Number.isFinite(prevOffset) && prevRepeat > 0) {
+      let next = prevOffset;
+      if (repeat > 0) {
+        while (next < -length) next += repeat;
+        while (next > width) next -= repeat;
+      }
+      offset = next;
+    } else {
+      offset = startPosition(width, length, state.direction);
+    }
     ctx.font = type(font);
     ctx.fillStyle = state.color;
     sprite = state.led && state.text && dots(inkHeight);

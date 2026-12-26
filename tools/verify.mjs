@@ -381,8 +381,9 @@ test('R2 tokens, Open Graph, reduced motion, recovery bar and safe schemaVersion
   assert.ok(index.includes('id="recovery"') && offline.includes('id="recovery"'));
   assert.ok(index.includes('id="wallStatus"') && offline.includes('id="wallStatus"'));
   for (const [lang, t] of Object.entries(messages)) {
-    for (const k of ['errorHint', 'errorReset', 'errorReload']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+    for (const k of ['errorHint', 'errorReset', 'errorReload', 'exitConfirm', 'liveFailed', 'joinWall']) assert.ok(t[k]?.trim(), lang + ' ' + k);
   }
+  assert.ok(app.includes('createExitGuard') && app.includes('render(true)') && !app.includes('message.oninput = () => { running = false;'));
   assert.ok(app.includes("event.key === '?'") && app.includes('1800'));
   const snippet = app.slice(app.indexOf('function readSavedLanguage()'), app.indexOf('const toastTimers'));
   const store = new Map();

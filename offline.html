@@ -58,6 +58,7 @@ button:active { filter:brightness(.9); transform:translateY(1px) }
 #board :focus-visible, #projection :focus-visible { outline-color:var(--accent) }
 #board { background:#131412; height:clamp(245px,42vh,450px); border-radius:24px; overflow:hidden; position:relative; color:white; isolation:isolate; box-shadow:inset 0 0 0 1px #ffffff12, 0 12px 30px -18px #1314124a }
 canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
+body:not(.present) #screen { cursor:pointer }
 #board { container-type:inline-size }
 .effects, #preview { position:absolute; bottom:14px; color:#eeeee9 }
 .effects { display:flex; left:16px; gap:6px; max-width:calc(100% - 90px) }
@@ -81,8 +82,10 @@ canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
 .present { overflow:hidden; background:#10110f }
 .present #board { position:fixed; inset:0; height:100%; z-index:2; border-radius:0; padding:var(--clear-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
 .present canvas { position:static }
-.present #exit { display:flex; position:absolute; inset:0; width:100%; height:100%; color:white; align-items:flex-end; padding-bottom:max(8px,env(safe-area-inset-bottom)); outline-offset:-4px }
-#exit::after { content:attr(aria-label); font-size:.9rem; background:#363733; padding:6px 14px; border-radius:30px; animation:fade 2.4s forwards }
+.present #exit { display:flex; position:absolute; inset:0; width:100%; height:100%; color:white; align-items:flex-end; padding-bottom:max(14px,env(safe-area-inset-bottom)); outline-offset:-4px }
+#exit::after, #projectionExit::after { content:attr(data-hint); font-size:.9rem; background:#222320d9; color:#f7f6f2; border:1px solid #ffffff26; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); padding:8px 16px; border-radius:999px; animation:fade 2.4s forwards }
+#exit.armed::after, #projectionExit.armed::after { content:attr(data-confirm); background:#2b2514eb; color:var(--accent); border-color:#ffcb3999; box-shadow:0 6px 20px -6px #00000099; animation:none; opacity:1 }
+#exit.quiet::after, #projectionExit.quiet::after { animation:none; opacity:0 }
 @keyframes fade { 70% {opacity:1} to {opacity:0} }
 .editor { gap:16px; margin-block:clamp(16px,2.8vh,28px) var(--gap) }
 .field, #show { height:62px; border-radius:15px; gap:14px }
@@ -159,7 +162,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .mark { width:27px; height:27px; margin-inline-end:7px }
   .language { margin-inline-end:0 }
   .release { margin-inline-start:6px; font-size:.72rem }
-  #board { height:clamp(155px,calc(100svh - 472px - var(--clear-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
+  #board { height:clamp(155px,calc(100svh - 494px - var(--clear-top) - env(safe-area-inset-bottom)),44svh); border-radius:18px }
   .effects,#preview { bottom:10px }
   #preview { right:9px }
   .editor { display:contents }
@@ -179,8 +182,10 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   .slider label svg { display:none }
   :is(:lang(zh),:lang(ko),:lang(en)) .slider label svg { display:block }
   .palette,.motion { grid-column:1/-1; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--line) }
-  #directions,#colors { flex:1; max-width:71%; min-width:0 }
-  #colors button::before { width:clamp(18px,5.4vw,24px); height:clamp(18px,5.4vw,24px) }
+  .palette { flex-direction:column; align-items:stretch; row-gap:4px }
+  #directions { flex:1; max-width:71%; min-width:0 }
+  #colors { flex:none; width:100%; max-width:none; min-width:0; height:46px }
+  #colors button::before { width:clamp(22px,6vw,28px); height:clamp(22px,6vw,28px) }
   #directions button { padding-inline:3px }
 }
 @media (orientation:landscape) and (max-height:550px) and (min-width:541px) {
@@ -265,8 +270,11 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #wall :is(#measure,#pairStart,#back,#scanBack,#leave) { width:100%; margin-top:10px }
 #wall input { font:inherit; width:0; min-width:0; flex:2; padding:9px; background:white; color:inherit; border:1px solid #cccac1; border-radius:10px; cursor:text; min-height:44px }
 #wall input[type=number] { flex:0 1 6em; text-align:center }
-#wall #wallText { flex:3 }
-#wall :is(#join,#copy) { flex:0 1 auto; max-width:42% }
+#wall #join { width:100%; margin-bottom:12px }
+.wall-host { display:flex; padding-top:12px; border-top:1px solid var(--line) }
+#wall #join[hidden] + .wall-host { padding-top:0; border-top:0 }
+#wall #wallText { flex:1; width:100% }
+#wall #copy { flex:0 1 auto; max-width:42% }
 .pair { display:flex; align-items:center; gap:9px; justify-content:space-between }
 #countRow { margin-top:14px }
 #count { padding-inline:8px }
@@ -280,7 +288,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #qr,#camera { display:block; position:static; margin:0 auto 10px; width:min(100%,380px); height:auto; object-fit:contain; background:#000; border-radius:10px }
 #camera { max-height:43dvh }
 #projection { position:fixed; inset:0; background:black; color:white; z-index:4; overflow:auto; display:grid; place-items:center }
-#projectionExit { position:absolute; inset:0; width:100%; height:100%; outline-offset:-4px }
+#projectionExit { display:flex; position:absolute; inset:0; width:100%; height:100%; align-items:flex-end; justify-content:center; padding-bottom:max(14px,env(safe-area-inset-bottom)); outline-offset:-4px }
 #calibrator { width:100%; min-width:0; text-align:center; padding-block:12px; overflow:hidden }
 #calibrator label { display:block; padding-inline:10vw }
 #ruler { border:solid var(--accent); border-width:0 2px 3px; margin:16px auto 6px }
@@ -707,9 +715,9 @@ Apache License
       <button id="wallClose">×</button>
     </form>
     <section id="setup">
-      <div class="pair">
+      <button id="join" type="button" data-text="joinWall"></button>
+      <div class="wall-host">
         <input id="wallText" dir="auto" maxlength="300" autocomplete="off">
-        <button id="join" data-text="join"></button>
       </div>
       <div class="pair" id="countRow">
         <b data-text="screens"></b>
@@ -776,7 +784,7 @@ Apache License
     </div>
   </div>
 <script>
-const RELEASE = 'v016';
+const RELEASE = 'v017';
 </script>
 <script>
 'use strict';
@@ -2182,6 +2190,27 @@ for (const [code,labels] of Object.entries({
   "vi": { "errorHint": "Đã xảy ra lỗi ngoài ý muốn. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.", "errorReset": "Đặt lại", "errorReload": "Tải lại" },
   "th": { "errorHint": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดซ้ำหรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้", "errorReset": "รีเซ็ตการตั้งค่า", "errorReload": "โหลดซ้ำ" }
 })) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": { "exitConfirm": "Tap again to exit", "liveFailed": "Wi-Fi or hotspot may block direct pairing. Use Invite above instead.", "joinWall": "Join another screen" },
+  "zh-TW": { "exitConfirm": "再點一次即可返回", "liveFailed": "區網或熱點可能阻擋直連，請改用上方的「邀請」QR 碼。", "joinWall": "加入別人的螢幕" },
+  "zh-CN": { "exitConfirm": "再点一次即可返回", "liveFailed": "局域网或热点可能阻挡直连，请改用上方的“邀请”二维码。", "joinWall": "加入别人的屏幕" },
+  "ja": { "exitConfirm": "もう一度タップで戻る", "liveFailed": "Wi-Fiやテザリングが直接接続を遮断している可能性があります。上の「招待」をご利用ください。", "joinWall": "他の画面に参加" },
+  "ko": { "exitConfirm": "한 번 더 눌러 돌아가기", "liveFailed": "Wi-Fi나 핫스팟이 직접 연결을 차단할 수 있습니다. 위의 '초대'를 사용해 보세요.", "joinWall": "다른 화면에 참여" },
+  "es": { "exitConfirm": "Toca otra vez para salir", "liveFailed": "La red Wi-Fi o el punto de acceso puede bloquear la conexión directa. Usa Invitar arriba.", "joinWall": "Unirse a otra pantalla" },
+  "pt": { "exitConfirm": "Toque novamente para sair", "liveFailed": "O Wi-Fi ou roteador pode bloquear a conexão direta. Use Convidar acima.", "joinWall": "Entrar em outra tela" },
+  "fr": { "exitConfirm": "Touchez encore pour quitter", "liveFailed": "Le Wi-Fi ou le partage de connexion peut bloquer l’appairage direct. Utilisez Inviter ci-dessus.", "joinWall": "Rejoindre un autre écran" },
+  "de": { "exitConfirm": "Erneut tippen zum Beenden", "liveFailed": "WLAN oder Hotspot blockiert evtl. die Direktverbindung. Nutze oben „Einladen“.", "joinWall": "Anderem Display beitreten" },
+  "it": { "exitConfirm": "Tocca di nuovo per uscire", "liveFailed": "Wi-Fi o hotspot possono bloccare la connessione diretta. Usa Invita qui sopra.", "joinWall": "Unisciti a un altro schermo" },
+  "ru": { "exitConfirm": "Нажмите ещё раз для выхода", "liveFailed": "Wi-Fi или точка доступа может блокировать прямое соединение. Используйте «Пригласить» выше.", "joinWall": "Присоединиться к экрану" },
+  "tr": { "exitConfirm": "Çıkmak için tekrar dokunun", "liveFailed": "Wi-Fi veya erişim noktası doğrudan bağlantıyı engelliyor olabilir. Yukarıdaki Davet et’i kullanın.", "joinWall": "Başka bir ekrana katıl" },
+  "ar": { "exitConfirm": "المس مجددًا للعودة", "liveFailed": "قد تحظر شبكة Wi-Fi أو نقطة الاتصال الربط المباشر. استخدم «دعوة» أعلاه بدلًا من ذلك.", "joinWall": "الانضمام إلى شاشة أخرى" },
+  "hi": { "exitConfirm": "बाहर निकलने के लिए फिर टैप करें", "liveFailed": "Wi-Fi या हॉटस्पॉट सीधे कनेक्शन को रोक सकता है। इसके बजाय ऊपर 'आमंत्रित करें' का उपयोग करें।", "joinWall": "अन्य स्क्रीन से जुड़ें" },
+  "bn": { "exitConfirm": "ফিরে যেতে আবার ট্যাপ করুন", "liveFailed": "Wi-Fi বা হটস্পট সরাসরি সংযোগ আটকে দিতে পারে। এর বদলে উপরের 'আমন্ত্রণ' ব্যবহার করুন।", "joinWall": "অন্য স্ক্রিনে যোগ দিন" },
+  "id": { "exitConfirm": "Ketuk lagi untuk keluar", "liveFailed": "Wi-Fi atau hotspot mungkin memblokir koneksi langsung. Gunakan Undang di atas.", "joinWall": "Gabung ke layar lain" },
+  "vi": { "exitConfirm": "Chạm lần nữa để thoát", "liveFailed": "Wi-Fi hoặc điểm phát sóng có thể chặn kết nối trực tiếp. Hãy dùng Mời ở trên.", "joinWall": "Tham gia màn hình khác" },
+  "th": { "exitConfirm": "แตะอีกครั้งเพื่อออก", "liveFailed": "Wi-Fi หรือฮอตสปอตอาจบล็อกการเชื่อมต่อโดยตรง โปรดใช้ปุ่มเชิญด้านบนแทน", "joinWall": "เข้าร่วมหน้าจออื่น" }
+})) Object.assign(messages[code],labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -2225,7 +2254,7 @@ function updateInstallName(code) {
 // complete character legible in portrait. Still mode must fit the whole line.
 function layout(width, height, units, percent, still, presenting, inkHeight = 1) {
   const preview = width * .89 / Math.max(3, Math.min(units, 8));
-  const available = presenting ? height : Math.max(40, height - 104);
+  const available = presenting ? height : Math.max(40, height - Math.min(88, height * .42));
   const heightLimit = available * .94 / Math.max(.58, inkHeight);
   const limit = presenting ? Math.min(heightLimit, width * .94) : Math.min(heightLimit, preview);
   const font = Math.min(limit, still ? width * .93 / units : Infinity) * percent / 100;
@@ -2383,7 +2412,7 @@ function createSign(canvas) {
       ctx.rect(0, 0, width, height);
       ctx.clip();
     }
-    if (!state.presenting) ctx.translate(0, -12);
+    if (!state.presenting) ctx.translate(0, -Math.round(Math.min(12, height * .05)));
     if (state.blink) ctx.globalAlpha = brightness(elapsed);
     paint(offset);
     if (offset + repeat < width) paint(offset + repeat);
@@ -2432,8 +2461,13 @@ function createSign(canvas) {
   }
 
   function render(options) {
+    const prevState = state;
+    const prevOffset = offset;
+    const prevElapsed = elapsed;
+    const prevRepeat = repeat;
+    const preserve = !!options.preserve && !!prevState && !options.view && !prevState.view && !options.presenting && !prevState.presenting;
     state = options;
-    elapsed = 0;
+    elapsed = preserve ? prevElapsed : 0;
     view = state.view;
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
     const w = view?.width || cw, h = view?.height || ch;
@@ -2465,7 +2499,16 @@ function createSign(canvas) {
       const ratio = units * 100 / (m.width || 100);
       view.stretch = [ratio, inkHeight / localInk];
     }
-    offset = startPosition(width, length, state.direction);
+    if (preserve && prevState.direction === state.direction && !still && Number.isFinite(prevOffset) && prevRepeat > 0) {
+      let next = prevOffset;
+      if (repeat > 0) {
+        while (next < -length) next += repeat;
+        while (next > width) next -= repeat;
+      }
+      offset = next;
+    } else {
+      offset = startPosition(width, length, state.direction);
+    }
     ctx.font = type(font);
     ctx.fillStyle = state.color;
     sprite = state.led && state.text && dots(inkHeight);
@@ -2642,8 +2685,9 @@ const board = el('board');
 const sign = createSign(el('screen'));
 const palette = ['#ff2720','#ff9200','#ffed00','#00fa55','#00edff','#3374ff','#ff20ab','#ffffff'];
 const directions = ['left','still','right'];
+const reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLanguage();
-let t, color = 0, direction = 'left', led = true, running = false, presenting = false;
+let t, color = 0, direction = 'left', led = true, running = !reducedMotion, presenting = false;
 let blink = false, border = false;
 let wakeLock;
 el('version').textContent = RELEASE;
@@ -2679,12 +2723,13 @@ function animate() {
   sign.play((presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden, speed.value / 100);
 }
 
-function render() {
+function render(preserve = false) {
   controls();
   sign.render({
     text:message.value.trim(), rtl:getComputedStyle(message).direction === 'rtl',
     direction, color:palette[color], led, blink, border, size:Number(size.value), speed:speed.value / 100,
-    presenting, running:(presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden
+    presenting, running:(presenting || running) && !dialog.open && !el("wall").open && el("projection").hidden,
+    preserve:!!preserve
   });
 }
 
@@ -2692,32 +2737,39 @@ palette.forEach((ink,i) => {
   const button = document.createElement('button');
   button.style.setProperty('--swatch', ink);
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
-  button.onclick = () => { color = i; render(); };
+  button.onclick = () => { color = i; render(true); };
   el('colors').append(button);
 });
 for (const id of directions) el(id).onclick = () => {
   direction = id;
   running = (id !== 'still' || blink || border) && !!message.value.trim();
-  render();
+  render(false);
 };
-el('led').onclick = () => { led = !led; render(); };
+el('led').onclick = () => { led = !led; render(true); };
 function toggleEffect(id) {
   if (id === 'blink') blink = !blink;
   else border = !border;
   if (blink || border) running = !!message.value.trim();
   else if (direction === 'still') running = false;
-  render();
+  render(true);
 }
 el('blink').onclick = () => toggleEffect('blink');
 el('border').onclick = () => toggleEffect('border');
-el('preview').onclick = () => { running = !running; controls(); animate(); };
+function togglePreview() {
+  if (el('preview').disabled) return;
+  running = !running;
+  controls();
+  animate();
+}
+el('preview').onclick = togglePreview;
+el('screen').onclick = () => { if (!presenting) togglePreview(); };
 speed.oninput = () => { controls(); animate(); };
-size.oninput = render;
+size.oninput = () => render(true);
 // Select the example once so the first keystroke replaces it.
 message.addEventListener('focus', () => {
   if (message.value === message.defaultValue) message.select();
 }, {once:true});
-message.oninput = () => { running = false; render(); };
+message.oninput = () => render(true);
 el('clear').onclick = () => { message.value = ''; message.oninput(); message.focus(); };
 message.onkeydown = event => {
   if (event.key === 'Enter' && !event.isComposing) {
@@ -2736,9 +2788,39 @@ async function keepAwake() {
   } catch { /* The display still works if the system denies a wake lock. */ }
 }
 
+function createExitGuard(button, onExit) {
+  let armed = false, timer = 0;
+  function reset() {
+    clearTimeout(timer);
+    timer = 0;
+    armed = false;
+    button.classList.remove('armed', 'quiet');
+  }
+  button.onclick = () => {
+    if (armed) {
+      reset();
+      onExit();
+      return;
+    }
+    armed = true;
+    button.classList.remove('quiet');
+    button.classList.add('armed');
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      armed = false;
+      timer = 0;
+      button.classList.remove('armed');
+      button.classList.add('quiet');
+    }, 2500);
+  };
+  return { reset };
+}
+const exitGuard = createExitGuard(el('exit'), () => present(false));
+
 function present(on) {
   if (presenting === on) return;
   presenting = on;
+  exitGuard.reset();
   document.body.classList.toggle('present', on);
   for (const child of document.querySelectorAll('main > :not(#board)')) child.inert = on;
   if (on) {
@@ -2752,10 +2834,9 @@ function present(on) {
     wakeLock = null;
     el('show').focus({preventScroll:true});
   }
-  render();
+  render(false);
 }
 el('show').onclick = () => present(true);
-el('exit').onclick = () => present(false);
 document.addEventListener('keydown', event => {
   if (presenting && event.key === 'Escape') {
     present(false);
@@ -2774,7 +2855,7 @@ document.addEventListener('fullscreenchange', () => {
   else if (!presenting) document.exitFullscreen().catch(() => {});
 });
 document.addEventListener('visibilitychange', () => { animate(); keepAwake(); });
-new ResizeObserver(render).observe(el('screen'));
+new ResizeObserver(() => render(true)).observe(el('screen'));
 
 function emphasizeHelp(node, text) {
   const keys = [t.show, t.still, 'LED', 'Esc', t.blink, t.border, t.wall, t.invite, t.live, 'Wi-Fi'].filter(Boolean);
@@ -2802,6 +2883,10 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','close','message','clear','left','right','exit','led','wallOpen','wallClose','projectionExit','wallText'])
     el(id).setAttribute('aria-label',t[({wallOpen:"wall",wallClose:"close",projectionExit:"exit",wallText:"message"})[id] || id]);
+  for (const id of ['exit','projectionExit']) {
+    el(id).dataset.hint = t.exit;
+    el(id).dataset.confirm = t.exitConfirm;
+  }
   for (const node of document.querySelectorAll('[data-text]')) {
     const key = node.dataset.text;
     if (key === 'guide' || key === 'effectsHelp' || key === 'wallHelp') emphasizeHelp(node, t[key]);
@@ -15627,8 +15712,7 @@ function localRoom(update,receive) {
     state.epoch=Date.now();
     configure();
     updateButtons();
-    running=false;
-    render();
+    render(true);
   };
   el('less').onclick=()=>{
     state.panels.pop();
@@ -15658,8 +15742,10 @@ function localRoom(update,receive) {
     wide.render({...state,color:palette[state.color],speed:state.speed/100,
       presenting:true,running:true,view:panelView(state,slot,time)});
   }
+  const projectionGuard = createExitGuard(el('projectionExit'), exit);
   function presentWall(calibrate) {
     wall.close();
+    projectionGuard.reset();
     stage.hidden=false;
     document.querySelector('main').inert=true;
     el('calibrator').hidden=!calibrate;
@@ -15677,6 +15763,7 @@ function localRoom(update,receive) {
   }
   function exit() {
     if (stage.hidden) return;
+    projectionGuard.reset();
     native=false;
     stage.hidden=true;
     wide.play(false,1);
@@ -15712,7 +15799,7 @@ function localRoom(update,receive) {
   };
   el('playWall').onclick=()=>presentWall(false);
   el('measure').onclick=()=>presentWall(true);
-  el('projectionExit').onclick=el('cancelScale').onclick=exit;
+  el('cancelScale').onclick=exit;
   document.addEventListener('keydown',e=>{ if (e.key==='Escape' && !stage.hidden) { e.preventDefault(); exit(); } });
   document.addEventListener('fullscreenchange',()=>{
     if (document.fullscreenElement===stage) native=true;
@@ -15734,8 +15821,8 @@ function localRoom(update,receive) {
     video.srcObject=null;
     video.hidden=true;
   }
-  function fail() {
-    el('problem').textContent=t.failed;
+  function fail(liveMode=false) {
+    el('problem').textContent=liveMode ? t.liveFailed : t.failed;
   }
   function transfer(title,data='',offer=false) {
     setup();
@@ -15780,16 +15867,16 @@ function localRoom(update,receive) {
       const id=transfer('Wi-Fi …');
       if (answer) {
         await room.answer(sdp);
-        if (id===attempt) waiting=setTimeout(fail,12000);
+        if (id===attempt) waiting=setTimeout(()=>fail(true),12000);
       } else {
         guest=false;
         const response=await room.pair(sdp);
         if (id===attempt) {
           transfer(t.reply,response);
-          waiting=setTimeout(fail,60000);
+          waiting=setTimeout(()=>fail(true),60000);
         }
       }
-    } catch { fail(); }
+    } catch { fail(!!answer || data.startsWith('W2O.') || data.startsWith('W2A.')); }
   }
   async function scan(answer) {
     const id=transfer(answer?t.scanBack:t.scan);
@@ -15826,7 +15913,7 @@ function localRoom(update,receive) {
     try {
       const offer=await room.pair();
       if (id===attempt) transfer(t.pairHelp,offer,true);
-    } catch { if (id===attempt) fail(); }
+    } catch { if (id===attempt) fail(true); }
   };
   el('back').onclick=()=>{ room.cancel(); setup(); refresh(); };
   code.onfocus=()=>code.select();

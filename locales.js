@@ -1401,3 +1401,24 @@ for (const [code,labels] of Object.entries({
   "vi": { "errorHint": "Đã xảy ra lỗi ngoài ý muốn. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.", "errorReset": "Đặt lại", "errorReload": "Tải lại" },
   "th": { "errorHint": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดซ้ำหรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้", "errorReset": "รีเซ็ตการตั้งค่า", "errorReload": "โหลดซ้ำ" }
 })) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": { "exitConfirm": "Tap again to exit", "liveFailed": "Wi-Fi or hotspot may block direct pairing. Use Invite above instead.", "joinWall": "Join another screen" },
+  "zh-TW": { "exitConfirm": "再點一次即可返回", "liveFailed": "區網或熱點可能阻擋直連，請改用上方的「邀請」QR 碼。", "joinWall": "加入別人的螢幕" },
+  "zh-CN": { "exitConfirm": "再点一次即可返回", "liveFailed": "局域网或热点可能阻挡直连，请改用上方的“邀请”二维码。", "joinWall": "加入别人的屏幕" },
+  "ja": { "exitConfirm": "もう一度タップで戻る", "liveFailed": "Wi-Fiやテザリングが直接接続を遮断している可能性があります。上の「招待」をご利用ください。", "joinWall": "他の画面に参加" },
+  "ko": { "exitConfirm": "한 번 더 눌러 돌아가기", "liveFailed": "Wi-Fi나 핫스팟이 직접 연결을 차단할 수 있습니다. 위의 '초대'를 사용해 보세요.", "joinWall": "다른 화면에 참여" },
+  "es": { "exitConfirm": "Toca otra vez para salir", "liveFailed": "La red Wi-Fi o el punto de acceso puede bloquear la conexión directa. Usa Invitar arriba.", "joinWall": "Unirse a otra pantalla" },
+  "pt": { "exitConfirm": "Toque novamente para sair", "liveFailed": "O Wi-Fi ou roteador pode bloquear a conexão direta. Use Convidar acima.", "joinWall": "Entrar em outra tela" },
+  "fr": { "exitConfirm": "Touchez encore pour quitter", "liveFailed": "Le Wi-Fi ou le partage de connexion peut bloquer l’appairage direct. Utilisez Inviter ci-dessus.", "joinWall": "Rejoindre un autre écran" },
+  "de": { "exitConfirm": "Erneut tippen zum Beenden", "liveFailed": "WLAN oder Hotspot blockiert evtl. die Direktverbindung. Nutze oben „Einladen“.", "joinWall": "Anderem Display beitreten" },
+  "it": { "exitConfirm": "Tocca di nuovo per uscire", "liveFailed": "Wi-Fi o hotspot possono bloccare la connessione diretta. Usa Invita qui sopra.", "joinWall": "Unisciti a un altro schermo" },
+  "ru": { "exitConfirm": "Нажмите ещё раз для выхода", "liveFailed": "Wi-Fi или точка доступа может блокировать прямое соединение. Используйте «Пригласить» выше.", "joinWall": "Присоединиться к экрану" },
+  "tr": { "exitConfirm": "Çıkmak için tekrar dokunun", "liveFailed": "Wi-Fi veya erişim noktası doğrudan bağlantıyı engelliyor olabilir. Yukarıdaki Davet et’i kullanın.", "joinWall": "Başka bir ekrana katıl" },
+  "ar": { "exitConfirm": "المس مجددًا للعودة", "liveFailed": "قد تحظر شبكة Wi-Fi أو نقطة الاتصال الربط المباشر. استخدم «دعوة» أعلاه بدلًا من ذلك.", "joinWall": "الانضمام إلى شاشة أخرى" },
+  "hi": { "exitConfirm": "बाहर निकलने के लिए फिर टैप करें", "liveFailed": "Wi-Fi या हॉटस्पॉट सीधे कनेक्शन को रोक सकता है। इसके बजाय ऊपर 'आमंत्रित करें' का उपयोग करें।", "joinWall": "अन्य स्क्रीन से जुड़ें" },
+  "bn": { "exitConfirm": "ফিরে যেতে আবার ট্যাপ করুন", "liveFailed": "Wi-Fi বা হটস্পট সরাসরি সংযোগ আটকে দিতে পারে। এর বদলে উপরের 'আমন্ত্রণ' ব্যবহার করুন।", "joinWall": "অন্য স্ক্রিনে যোগ দিন" },
+  "id": { "exitConfirm": "Ketuk lagi untuk keluar", "liveFailed": "Wi-Fi atau hotspot mungkin memblokir koneksi langsung. Gunakan Undang di atas.", "joinWall": "Gabung ke layar lain" },
+  "vi": { "exitConfirm": "Chạm lần nữa để thoát", "liveFailed": "Wi-Fi hoặc điểm phát sóng có thể chặn kết nối trực tiếp. Hãy dùng Mời ở trên.", "joinWall": "Tham gia màn hình khác" },
+  "th": { "exitConfirm": "แตะอีกครั้งเพื่อออก", "liveFailed": "Wi-Fi หรือฮอตสปอตอาจบล็อกการเชื่อมต่อโดยตรง โปรดใช้ปุ่มเชิญด้านบนแทน", "joinWall": "เข้าร่วมหน้าจออื่น" }
+})) Object.assign(messages[code],labels);

@@ -1,5 +1,20 @@
 # scrolling-text 接手紀錄
 
+## v017 · 依 REVIEW.md 完成 Top 3 與關鍵 Bug 修繕
+
+- **預覽所見即所得（不斷播、保留捲動進度）**：
+  - `app.js`：`running` 預設改為 `!prefers-reduced-motion`（開啟即自動流動預覽）；`message.oninput` 與 `panels.js` `field.oninput` 不再強制設 `running = false`；輕點 `#screen` 畫布亦可直接切換暫停／播放。
+  - `sign.js`：`render(options)` 新增 `preserve` 模式，在編輯文字、換色、調整字級、切換 LED／閃爍／跑燈與視窗微調（`ResizeObserver`）時保留 `elapsed` 與捲動 `offset` 進度不跳回起點；手機直向預覽改以比例預留底部空間並減少垂直偏移，提升可視字高與置中感。
+- **全螢幕防誤觸退出機制 ＋ 手機色票 44px 熱區**：
+  - `app.js` / `panels.js` / `style.css`：單機全螢幕 `#exit` 與多機全螢幕 `#projectionExit` 共用 `createExitGuard`——輕點第一次僅喚出底部半透明確認膠囊（`exitConfirm`，2.5 秒後自動淡出不留常駐圖層），2.5 秒內再點一次才退出；鍵盤 `Esc` 與原生退出維持立即返回。
+  - `style.css`：手機直向（`< 660px`）將 `.palette` 改為縱向排列並解除 `#colors` 71% 寬度限制，使 8 顆色票撐滿整列達 ≥ 44px 觸控寬度；同步微調 `#board` 高度計算確保首屏 `#show` 主鍵完整可見。
+- **重整 `#wall` 多機角色分流與失敗引導**：
+  - `index.html` / `style.css`：將客端入口 `#join`（「加入別人的螢幕」`joinWall`）自 `#wallText` 同列拆出置於頂部獨立列，與下方房主設定區以細線區隔。
+  - `panels.js` / `locales.js`：WebRTC 即時配對失敗或逾時改顯示 18 語系 `liveFailed`，明確引導改用上方的「邀請」QR 碼；補齊全部 18 語系 `exitConfirm`、`liveFailed`、`joinWall`。
+- **建置與驗證**：
+  - 版號更新為 `v017`（`version.js`），執行 `node tools/offline.mjs` 重建 `offline.html`。
+  - `node --test tools/verify.mjs` **26/26 通過**；`stability-lint.mjs scrolling-text` **0 error(s)**；`stability-smoke.mjs scrolling-text` **5/5 gates 通過**。
+
 ## v016 · R2 規範升級、UI 打磨、CI 與穩健性修補
 
 - **四層知識庫**：將 `docs/KNOWLEDGE.md` 升級為最新四層黃金結構（願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 近期收件區），保留全部既有憲法與決策並壓縮至約 60 行。

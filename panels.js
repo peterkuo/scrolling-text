@@ -177,8 +177,7 @@
     state.epoch=Date.now();
     configure();
     updateButtons();
-    running=false;
-    render();
+    render(true);
   };
   el('less').onclick=()=>{
     state.panels.pop();
@@ -208,8 +207,10 @@
     wide.render({...state,color:palette[state.color],speed:state.speed/100,
       presenting:true,running:true,view:panelView(state,slot,time)});
   }
+  const projectionGuard = createExitGuard(el('projectionExit'), exit);
   function presentWall(calibrate) {
     wall.close();
+    projectionGuard.reset();
     stage.hidden=false;
     document.querySelector('main').inert=true;
     el('calibrator').hidden=!calibrate;
@@ -227,6 +228,7 @@
   }
   function exit() {
     if (stage.hidden) return;
+    projectionGuard.reset();
     native=false;
     stage.hidden=true;
     wide.play(false,1);
@@ -262,7 +264,7 @@
   };
   el('playWall').onclick=()=>presentWall(false);
   el('measure').onclick=()=>presentWall(true);
-  el('projectionExit').onclick=el('cancelScale').onclick=exit;
+  el('cancelScale').onclick=exit;
   document.addEventListener('keydown',e=>{ if (e.key==='Escape' && !stage.hidden) { e.preventDefault(); exit(); } });
   document.addEventListener('fullscreenchange',()=>{
     if (document.fullscreenElement===stage) native=true;
@@ -284,8 +286,8 @@
     video.srcObject=null;
     video.hidden=true;
   }
-  function fail() {
-    el('problem').textContent=t.failed;
+  function fail(liveMode=false) {
+    el('problem').textContent=liveMode ? t.liveFailed : t.failed;
   }
   function transfer(title,data='',offer=false) {
     setup();
@@ -330,16 +332,16 @@
       const id=transfer('Wi-Fi …');
       if (answer) {
         await room.answer(sdp);
-        if (id===attempt) waiting=setTimeout(fail,12000);
+        if (id===attempt) waiting=setTimeout(()=>fail(true),12000);
       } else {
         guest=false;
         const response=await room.pair(sdp);
         if (id===attempt) {
           transfer(t.reply,response);
-          waiting=setTimeout(fail,60000);
+          waiting=setTimeout(()=>fail(true),60000);
         }
       }
-    } catch { fail(); }
+    } catch { fail(!!answer || data.startsWith('W2O.') || data.startsWith('W2A.')); }
   }
   async function scan(answer) {
     const id=transfer(answer?t.scanBack:t.scan);
@@ -376,7 +378,7 @@
     try {
       const offer=await room.pair();
       if (id===attempt) transfer(t.pairHelp,offer,true);
-    } catch { if (id===attempt) fail(); }
+    } catch { if (id===attempt) fail(true); }
   };
   el('back').onclick=()=>{ room.cancel(); setup(); refresh(); };
   code.onfocus=()=>code.select();
