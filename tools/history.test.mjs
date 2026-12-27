@@ -43,7 +43,7 @@ test('archive index is complete, newest first, with isolated, fixed, licensed co
     assert.match(html,/MIT License/);
     assert.doesNotMatch(html,/serviceWorker|goatcounter|indexedDB|sessionStorage|\bfetch\s*\(/i);
     for (const call of html.matchAll(/localStorage\.\w+\((.*)/g)) {
-      assert.ok(call[1].startsWith("'archive:webScrollingText:"+version+":' + "),file);
+      assert.match(call[1], new RegExp("^'archive:(?:webScrollingText|scrolling-text):"+version+":' \\+ "),file);
     }
   }
   assert.deepEqual(readdirSync('history').sort(),files.sort());

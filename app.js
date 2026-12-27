@@ -1,7 +1,7 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'webScrollingText.language';
+const storageKey = 'scrolling-text.language';
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const message = el('message');

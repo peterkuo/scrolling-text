@@ -1,5 +1,10 @@
 # scrolling-text 接手紀錄
 
+## v018 · Wave 3 `R114` 儲存鍵遷移（2026-12-27）
+
+- **前版基準**：`v017`（`0b781d2`）。
+- **本版內容**：`app.js` 與 `tools/verify.mjs` 由舊 `webScrollingText.language` 遷至 `scrolling-text.language`（保留資料夾／Repo／Pages 網址不搬站）；`tools/history.mjs` 未來封存下載檔名與前綴改為 `scrolling-text-vXXX.html` 與 `archive:scrolling-text:<ver>:`（既有 `history/*.html` 唯讀不動，`tools/history.test.mjs` 相容舊／新前綴）；`version.js` 升為 `v018` 並重建 `offline.html`。
+
 ## v017 · 依 REVIEW.md 完成 Top 3 與關鍵 Bug 修繕
 
 - **預覽所見即所得（不斷播、保留捲動進度）**：

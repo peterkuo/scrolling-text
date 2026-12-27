@@ -393,16 +393,16 @@ test('R2 tokens, Open Graph, reduced motion, recovery bar and safe schemaVersion
     removeItem: k => store.delete(k)
   };
   const { matchLanguage } = createRequire(import.meta.url)('../locales.js');
-  const ctx = { localStorage: mock, storageKey: 'webScrollingText.language', matchLanguage };
+  const ctx = { localStorage: mock, storageKey: 'scrolling-text.language', matchLanguage };
   runInNewContext(snippet + '\nglobalThis.r=readSavedLanguage;globalThis.w=writeSavedLanguage;', ctx);
   ctx.w('zh-TW');
-  assert.deepEqual(JSON.parse(store.get('webScrollingText.language')), { schemaVersion: 1, lang: 'zh-TW' });
+  assert.deepEqual(JSON.parse(store.get('scrolling-text.language')), { schemaVersion: 1, lang: 'zh-TW' });
   assert.equal(ctx.r(), 'zh-TW');
-  store.set('webScrollingText.language', 'ja');
+  store.set('scrolling-text.language', 'ja');
   assert.equal(ctx.r(), 'ja');
-  store.set('webScrollingText.language', '{bad json');
+  store.set('scrolling-text.language', '{bad json');
   assert.equal(ctx.r(), undefined);
-  assert.equal(store.has('webScrollingText.language'), false);
+  assert.equal(store.has('scrolling-text.language'), false);
   ctx.localStorage = { getItem() { throw Error('denied'); }, setItem() { throw Error('denied'); }, removeItem() { throw Error('denied'); } };
   runInNewContext(snippet + '\nglobalThis.r2=readSavedLanguage;globalThis.w2=writeSavedLanguage;', ctx);
   assert.equal(ctx.r2(), undefined);
