@@ -51,7 +51,7 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.ok(html.includes('Apache License'));
+  assert.ok(html.includes('Kazuhiko Arase'));
   const moreApps = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]+<\/a>/;
   const byline = '<small class="release" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></small>';
   assert.ok(read('index.html').includes(byline));
@@ -63,10 +63,10 @@ test('one portable file with same version and full license', () => {
     assert.ok(t.moreApps.includes('TaiOne') && t.moreApps.includes('↗'), lang + ' moreApps');
     assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
     assert.ok(t.shareApp?.trim() && t.shareCopied?.trim() && t.shareFailed?.trim(), lang + ' shareApp');
-    const keys = [t.show, t.still, 'LED', 'Esc', t.blink, t.border, t.wall, t.invite, t.live, 'Wi-Fi'].filter(Boolean);
+    const keys = [t.show, t.still, 'LED', 'Esc', t.blink, t.border, t.shareSign, 'QR'].filter(Boolean);
     const re = new RegExp('(' + keys.sort((a,b) => b.length - a.length)
       .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i');
-    for (const f of ['guide', 'effectsHelp', 'wallHelp']) assert.match(t[f], re, lang + ' ' + f);
+    for (const f of ['guide', 'effectsHelp', 'shareHelp']) assert.match(t[f], re, lang + ' ' + f);
   }
   assert.match(read('index.html'), /id="shareApp"/);
   assert.match(html, /id="shareApp"/);
@@ -115,14 +115,16 @@ test('default preview fits a greeting and still mode fits the entire line', () =
   }
 });
 
-test('scrolling starts with the leading edge visible and loops in both directions', () => {
+test('scrolling starts cleanly in preview and enters from the edge in full screen', () => {
   for (const units of [1,5,300]) {
     const w = 400;
     const {length,repeat} = layout(w,800,units,75,false,true);
     assert.ok(repeat >= w && repeat > length);
-    const left = startPosition(w, length, 'left');
-    const right = startPosition(w, length, 'right');
+    const left = startPosition(w, length, 'left', false);
+    const right = startPosition(w, length, 'right', false);
     assert.ok(left > 0 && right + length < w);
+    assert.equal(startPosition(w, length, 'left', true), w);
+    assert.equal(startPosition(w, length, 'right', true), -length);
     assert.equal(advance(left, 3, 'left', w, length, repeat), left - 3);
     assert.equal(advance(right, 3, 'right', w, length, repeat), right + 3);
     assert.equal(advance(-length, 2, 'left', w, length, repeat), -length - 2 + repeat);
@@ -192,50 +194,39 @@ test('border bulbs travel clockwise inside the bounds and outside the lettering'
   }
 });
 
-const {encodeWall,decodeWall,validWall,panelView}=createRequire(import.meta.url)('../wall.js');
-const sampleWall={
-  text:'一起加油！🏀', color:2, size:100, speed:75, direction:'left', led:true,
-  blink:true, border:false, rtl:false, epoch:1760000000000, units:6, ink:.94,
-  panels:[[135,63],[160,75],[145,68]], gap:6, host:0
+const {shareBaseURL, encodeShare, decodeShare, validShare} = createRequire(import.meta.url)('../share.js');
+const sampleShare = {
+  text: '一起加油！🏀', color: 2, size: 85, speed: 120, direction: 'left',
+  led: true, blink: true, border: false
 };
 
-test('wall links preserve multilingual text, settings and epoch without query parameters',()=>{
-  const data=encodeWall(sampleWall);
-  assert.match(data,/^[A-Za-z0-9_-]+$/);
-  const state=decodeWall(data);
-  assert.ok(validWall(state));
-  assert.deepEqual(state,sampleWall);
-  assert.throws(()=>decodeWall('not a room'));
+test('share links preserve multilingual text and all settings in a URL fragment', () => {
+  const code = encodeShare(sampleShare);
+  assert.match(code, /^[A-Za-z0-9_-]+$/);
+  const decoded = decodeShare(code);
+  assert.deepEqual(decoded, sampleShare);
+  assert.throws(() => decodeShare('not valid'));
 });
 
-test('untrusted invites cannot set invalid geometry, glyph metrics or display options',()=>{
-  for (const patch of [{panels:[]},{panels:[[1,0],[135,63]]},{panels:Array(6).fill([135,63])},
-    {panels:[[160,75],null]},{host:3},{text:' '},{text:'字'.repeat(301)},{gap:-1},{ink:0},
-    {blink:1},{units:Infinity},{color:8},{size:'50'},{speed:0},{epoch:NaN},{direction:'up'}]) {
-    assert.equal(validWall({...sampleWall,...patch}),false);
+test('untrusted share fragments cannot inject invalid settings or oversize messages', () => {
+  const validPayload = { t: 'Hi', c: 0, s: 100, v: 100, d: 'left', l: true, b: false, r: false };
+  assert.equal(validShare(validPayload), true);
+  for (const patch of [
+    { t: ' ' }, { t: '字'.repeat(301) }, { c: 8 }, { c: -1 }, { s: 24 }, { s: 101 },
+    { v: 20 }, { v: 200 }, { d: 'up' }, { l: 1 }, { b: null }, { r: 'no' }
+  ]) {
+    assert.equal(validShare({ ...validPayload, ...patch }), false);
   }
 });
 
-test('unequal panels use one timeline, a shared height and physical gaps',()=>{
-  const panels=sampleWall.panels.map((_,i)=>panelView(sampleWall,i,()=>2233));
-  assert.deepEqual(panels.map(p=>p.x),[0,1410,3070]);
-  for(const p of panels) {
-    assert.equal(p.time(),2233);
-    assert.equal(p.height,630);
-    assert.equal(p.width,4520);
-  }
-  assert.equal(panels[2].x+panels[2].panelWidth,4520);
-  assert.equal(panels[1].panelHeight,750);
-});
-
-test('offline code generator and scanner are included with both license notices',()=>{
-  const html=read('offline.html');
-  assert.ok(html.includes(read('THIRD_PARTY.txt').trimEnd().replaceAll('&','&amp;').replaceAll('<','&lt;')));
-  for (const script of ['qr','scan','link','wall','panels']) assert.ok(html.includes(read(script+'.js')));
-  const qr=createRequire(import.meta.url)('../qr.js')(0,'M');
-  qr.addData('https://peterkuo.github.io/scrolling-text/#wall='+encodeWall({...sampleWall,text:'臺'.repeat(300)}),'Byte');
+test('offline QR generator is included with its license notice', () => {
+  const html = read('offline.html');
+  assert.ok(html.includes(read('THIRD_PARTY.txt').trimEnd().replaceAll('&', '&amp;').replaceAll('<', '&lt;')));
+  for (const script of ['qr', 'share']) assert.ok(html.includes(read(script + '.js')));
+  const qr = createRequire(import.meta.url)('../qr.js')(0, 'M');
+  qr.addData(shareBaseURL + encodeShare({ ...sampleShare, text: '臺'.repeat(300) }), 'Byte');
   qr.make();
-  assert.ok(qr.getModuleCount()<=177);
+  assert.ok(qr.getModuleCount() <= 177);
 });
 
 test('opening and worker replacement keep the installed release until a manual request', async () => {
@@ -379,11 +370,14 @@ test('R2 tokens, Open Graph, reduced motion, recovery bar and safe schemaVersion
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.ok(css.includes('var(--swatch)') && !app.includes("setProperty('--ink'"));
   assert.ok(index.includes('id="recovery"') && offline.includes('id="recovery"'));
-  assert.ok(index.includes('id="wallStatus"') && offline.includes('id="wallStatus"'));
+  assert.ok(index.includes('id="shareSignStatus"') && offline.includes('id="shareSignStatus"'));
+  assert.ok(index.includes('id="stageBar"') && offline.includes('id="stageBar"'));
   for (const [lang, t] of Object.entries(messages)) {
-    for (const k of ['errorHint', 'errorReset', 'errorReload', 'exitConfirm', 'liveFailed', 'joinWall']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+    for (const k of ['errorHint', 'errorReset', 'errorReload', 'shareSign', 'shareSignHint', 'copyLink', 'shareLink', 'shareHelp', 'resume', 'restart', 'rewind', 'forward', 'flipDirection', 'smallerText', 'largerText']) {
+      assert.ok(t[k]?.trim(), lang + ' ' + k);
+    }
   }
-  assert.ok(app.includes('createExitGuard') && app.includes('render(true)') && !app.includes('message.oninput = () => { running = false;'));
+  assert.ok(app.includes('showStageBar') && app.includes('render(true)') && !app.includes('message.oninput = () => { running = false;'));
   assert.ok(app.includes("event.key === '?'") && app.includes('1800'));
   const snippet = app.slice(app.indexOf('function readSavedLanguage()'), app.indexOf('const toastTimers'));
   const store = new Map();

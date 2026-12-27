@@ -10,7 +10,7 @@ const files = [
   './manifest-hi.webmanifest', './manifest-bn.webmanifest', './manifest-id.webmanifest',
   './manifest-vi.webmanifest', './manifest-th.webmanifest',
   './version.js', './locales.js', './site.js', './download.js', './versions.js', './offline.html', './LICENSE',
-  './THIRD_PARTY.txt', './qr.js', './scan.js', './wall.js', './link.js', './panels.js',
+  './THIRD_PARTY.txt', './qr.js', './share.js',
   './icons/app-180.png', './icons/app-192.png', './icons/app-512.png'
 ];
 

@@ -86,10 +86,10 @@ async function runBrowserSmoke() {
       if (!check.showVisible) failures.push(`[${vp.name}] #show button not fully visible`);
       if (vp.name === 'desktop') {
         await page.keyboard.press('?');
-        const helpOpen = await page.evaluate(() => document.querySelector('dialog')?.open === true);
+        const helpOpen = await page.evaluate(() => document.querySelector('#helpDialog')?.open === true);
         if (!helpOpen) failures.push('[desktop] ? shortcut did not open Help');
-        await page.keyboard.press('Escape');
         await page.selectOption('#language', 'zh-TW');
+        await page.keyboard.press('Escape');
         await page.reload({ waitUntil: 'networkidle' });
         const lang = await page.evaluate(() => document.documentElement.lang);
         if (lang !== 'zh-TW') failures.push(`[desktop] saved language did not persist: ${lang}`);

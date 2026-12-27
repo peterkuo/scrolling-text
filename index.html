@@ -43,12 +43,9 @@
   <script defer src="./locales.js"></script>
   <script defer src="./home-names.js"></script>
   <script defer src="./sign.js"></script>
-  <script defer src="./app.js"></script>
   <script defer src="./qr.js"></script>
-  <script defer src="./scan.js"></script>
-  <script defer src="./wall.js"></script>
-  <script defer src="./link.js"></script>
-  <script defer src="./panels.js"></script>
+  <script defer src="./share.js"></script>
+  <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <script defer src="./versions.js"></script>
@@ -60,14 +57,10 @@
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 8-8 8 8 8m8-16-8 8 8 8"/></svg>
       <strong dir="ltr">Scrolling text</strong>
       <small class="release" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></small>
-      <button id="wallOpen" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="9" height="14" rx="2"/><rect x="13.5" y="5" width="9" height="14" rx="2"/><path d="M6 16h.1m12 0h.1"/></svg>
-        <span data-text="wall"></span>
+      <button id="shareSign" type="button" data-role="share" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="19" r="2.7"/><path d="m8.4 13.4 7.2 4.2m0-11.2-7.2 4.2"/></svg>
+        <span data-text="shareSign">Share</span>
       </button>
-      <div class="language">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.3" ry="9.3"/><path d="M3 12h18"/></svg>
-        <select id="language" aria-label="Language"></select>
-      </div>
       <button id="help" aria-label="Help" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M9 9a3.1 3.1 0 1 1 4.6 2.7Q12 12.5 12 14m0 3v.1"/></svg></button>
     </header>
     <div id="board" dir="ltr">
@@ -84,10 +77,34 @@
         </button>
       </div>
       <button id="preview" aria-label="Preview">
-        <svg class="play" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z"/></svg>
-        <svg class="pause" aria-hidden="true"><path d="M8.5 6v12m7-12v12"/></svg>
+        <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12m7-12v12"/></svg>
       </button>
-      <button id="exit" aria-label="Close"></button>
+      <div id="stageBar" class="stage-bar" role="toolbar" hidden>
+        <button id="stageRestart" type="button" class="stage-motion" aria-label="Restart">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12M18 6l-9 6 9 6Z"/></svg>
+        </button>
+        <button id="stageBack" type="button" class="stage-motion" aria-label="Rewind">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7 5 12l6 5M19 7l-6 5 6 5"/></svg>
+        </button>
+        <button id="stagePlay" type="button" aria-pressed="false" aria-label="Pause">
+          <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg>
+          <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12m7-12v12"/></svg>
+        </button>
+        <button id="stageForward" type="button" class="stage-motion" aria-label="Fast forward">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7l6 5-6 5M5 7l6 5-6 5"/></svg>
+        </button>
+        <span class="stage-sep stage-motion" aria-hidden="true"></span>
+        <button id="stageDir" type="button" class="stage-motion" aria-label="Flip direction">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
+        </button>
+        <button id="stageSmaller" type="button" class="stage-size" aria-label="Smaller text">A−</button>
+        <button id="stageLarger" type="button" class="stage-size" aria-label="Larger text">A+</button>
+        <span class="stage-sep" aria-hidden="true"></span>
+        <button id="stageExit" type="button" class="stage-exit" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10m0-10L7 17"/></svg>
+        </button>
+      </div>
     </div>
     <div class="editor">
       <div class="field">
@@ -125,11 +142,18 @@
       </div>
     </div>
   </main>
-  <dialog aria-labelledby="guide">
+  <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="help-lang">
+      <label for="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.3" ry="9.3"/><path d="M3 12h18"/></svg>
+        <span data-text="language">Language</span>
+      </label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <button id="shareApp" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="19" r="2.7"/><path d="m8.4 13.4 7.2 4.2m0-11.2-7.2 4.2"/></svg>
       <span data-text="shareApp">Share this app</span>
@@ -137,7 +161,7 @@
     <span id="shareStatus" class="toast" role="status" aria-live="polite" aria-atomic="true"></span>
     <p data-text="guide"></p>
     <p data-text="effectsHelp"></p>
-    <p data-text="wallHelp"></p>
+    <p data-text="shareHelp"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -158,7 +182,7 @@
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
-    <a href="./THIRD_PARTY.txt" dir="ltr">jsQR · qrcode-generator</a>
+    <a href="./THIRD_PARTY.txt" dir="ltr">qrcode-generator</a>
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>
@@ -166,61 +190,18 @@
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
   </dialog>
-  <dialog id="wall" aria-labelledby="wallTitle">
+  <dialog id="shareDialog" aria-labelledby="shareTitle">
     <form method="dialog">
-      <h2 id="wallTitle" data-text="wall"></h2>
-      <button id="wallClose">×</button>
+      <h2 id="shareTitle" data-text="shareSign">Share</h2>
+      <button id="shareClose" aria-label="Close">×</button>
     </form>
-    <section id="setup">
-      <button id="join" type="button" data-text="joinWall"></button>
-      <div class="wall-host">
-        <input id="wallText" dir="auto" maxlength="300" autocomplete="off">
-      </div>
-      <div class="pair" id="countRow">
-        <b data-text="screens"></b>
-        <div dir="ltr" class="pair">
-          <button id="less">−</button><b id="count"></b><button id="more">+</button>
-        </div>
-      </div>
-      <p data-text="choose"></p>
-      <div id="slots" dir="ltr"></div>
-      <div class="pair">
-        <button id="invite" data-text="invite"></button>
-        <button id="playWall" class="primary" data-text="show"></button>
-      </div>
-      <p id="connection" role="status"></p>
-      <details id="adjust">
-        <summary data-text="adjust"></summary>
-        <p data-text="measure"></p>
-        <button id="measure" data-text="calibrate"></button>
-        <div id="dimensionRows"></div>
-        <label class="pair" id="gapRow"><span data-text="gap"></span>
-          <input id="gap" type="number" min="0" max="60" value="4"> mm
-        </label>
-        <div class="pair" dir="ltr">
-          <button id="earlier">−50 ms</button><output id="delta"></output><button id="later">+50 ms</button>
-        </div>
-      </details>
-      <details id="live">
-        <summary data-text="live"></summary>
-        <p data-text="pairHelp"></p>
-        <button id="pairStart" data-text="pairStart"></button>
-      </details>
-      <button id="leave" data-text="leave" hidden></button>
-    </section>
-    <section id="transfer" hidden>
-      <canvas id="qr" dir="ltr" hidden></canvas>
-      <video id="camera" playsinline muted hidden></video>
-      <p id="instructions"></p>
-      <div class="pair">
-        <input id="code" type="text" dir="ltr" autocomplete="off" spellcheck="false" maxlength="20000">
-        <button id="copy"></button>
-      </div>
-      <button id="scanBack" class="primary" hidden data-text="scanBack"></button>
-      <button id="back" data-text="back"></button>
-    </section>
-    <p id="problem" role="alert"></p>
-    <span id="wallStatus" class="toast" role="status" aria-live="polite" aria-atomic="true"></span>
+    <canvas id="shareQR" dir="ltr" role="img"></canvas>
+    <p id="shareSignHint" data-text="shareSignHint"></p>
+    <div class="share-actions">
+      <button id="copyShareLink" type="button" class="primary" data-text="copyLink">Copy link</button>
+      <button id="nativeShareLink" type="button" data-text="shareLink" hidden>Share</button>
+    </div>
+    <span id="shareSignStatus" class="toast" role="status" aria-live="polite" aria-atomic="true"></span>
   </dialog>
   <div id="recovery" role="alert" hidden>
     <p id="recoveryText">Something went wrong. You can reload or reset saved settings.</p>
@@ -228,16 +209,6 @@
       <button id="recoveryReset" type="button">Reset settings</button>
       <button id="recoveryReload" type="button" class="primary">Reload</button>
       <button id="recoveryClose" type="button" aria-label="Close">×</button>
-    </div>
-  </div>
-  <div id="projection" hidden dir="ltr">
-    <canvas id="wide"></canvas>
-    <button id="projectionExit"></button>
-    <div id="calibrator" hidden>
-      <label for="scale" data-text="calibrate"></label>
-      <div id="ruler">5 cm</div>
-      <input type="range" min="60" max="650" step="1" id="scale" value="290">
-      <div class="pair"><button id="cancelScale" data-text="back"></button><button id="saveScale" class="primary">✓</button></div>
     </div>
   </div>
 </body>
