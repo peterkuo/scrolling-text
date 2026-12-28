@@ -19,9 +19,9 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 
 Keep the page visible. Some browsers retain their toolbars, and the device can lock even when the app requests a screen wake lock. The preview favors readability. Full screen starts at 100% text size. In landscape the app measures the visible letters to fill most of the screen height. Still mode keeps the entire message visible. Choose from eight LED colors, starting with red. Very small lettering uses solid type. Emoji and available glyphs depend on the device.
 
-## Share & chain multiple screens
+## Tile multiple screens
 
-1. Set the message and style on one device, then tap **Share** in the top bar.
+1. Set the message and style on one device, then tap **Tile screens** in the top bar. **Share this app** in Help sends the app link without your message.
 2. Friends can scan the QR code with their camera or open the copied link to load the exact same message and settings (`#s=...` fragment).
 3. Line up phones side by side, match letter height with `A−`/`A+` (or the text size slider), and tap **Full screen** one by one so the text flows naturally across screens. Use the tap-to-reveal full-screen bar (pause, rewind/fast-forward, restart, flip direction, `A−`/`A+`) to fine-tune alignment.
 

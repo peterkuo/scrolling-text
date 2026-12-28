@@ -402,3 +402,14 @@ test('R2 tokens, Open Graph, reduced motion, recovery bar and safe schemaVersion
   assert.equal(ctx.r2(), undefined);
   assert.doesNotThrow(() => ctx.w2('en'));
 });
+
+test('multi-screen entry and QR heading stay distinct from sharing the app', () => {
+  const html = read('index.html');
+  assert.match(html, /id="shareTitle" data-text="chainTitle"/);
+  for (const [lang,t] of Object.entries(messages)) {
+    assert.ok(t.chainTitle?.trim() && t.shareHelp.includes(t.shareSign),lang);
+    assert.notEqual(t.shareSign,t.shareApp,lang);
+  }
+  assert.equal(messages['zh-TW'].shareSign,'拼接');
+  assert.equal(messages['zh-TW'].chainTitle,'多機拼接');
+});

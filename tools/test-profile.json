@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v020",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "README.md",
+      "section": "Show a message",
+      "scope": "手機、平板與桌面顯示跑馬燈",
+      "reason": "輸入、預覽及全螢幕播放",
+      "version": "v020"
+    },
+    {
+      "id": "chain",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "多機拼接",
+      "scope": "以 QR 碼或連結傳遞文字及樣式，端側依序啟動",
+      "reason": "區別拼接與分享工具，實際跨機對齊需多台裝置",
+      "version": "v020"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "main",
+      "name": "輸入文字、調整樣式、全螢幕播放與退出",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "行動直向操作"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "旋轉後仍可完成操作"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "可用滑鼠或鍵盤操作",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "桌面與分割視窗"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "name": "開啟拼接，將文字及設定帶到另一畫面",
+      "sources": [
+        "chain"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "拼接圖文可見，QR 與連結帶入同一訊息和樣式，問號內分享不帶訊息",
+          "fallback": "不能用系統分享時保留 QR 碼與複製連結",
+          "reason": "行動直向操作"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "拼接圖文可見，QR 與連結帶入同一訊息和樣式，問號內分享不帶訊息",
+          "fallback": "不能用系統分享時保留 QR 碼與複製連結",
+          "reason": "旋轉後仍可完成操作"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "拼接圖文可見，QR 與連結帶入同一訊息和樣式，問號內分享不帶訊息",
+          "fallback": "不能用系統分享時保留 QR 碼與複製連結",
+          "reason": "桌面與分割視窗"
+        }
+      ]
+    }
+  ]
+}

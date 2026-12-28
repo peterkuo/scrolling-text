@@ -278,8 +278,9 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #shareSign { gap:6px; padding-inline:9px; font-weight:650; font-size:.91rem }
 #shareSign svg { width:19px; height:19px }
 @media(max-width:550px) {
-  #shareSign span { display:none }
-  #shareSign { padding:0 }
+  #shareSign { padding-inline:4px; gap:4px; font-size:.855rem; line-height:1.15; flex-shrink:0 }
+  #shareSign span { max-width:7em; overflow-wrap:anywhere }
+  .release .byline { display:block }
 }
 @media(max-width:387px) {
   .mark { display:none }
