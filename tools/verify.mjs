@@ -413,3 +413,5 @@ test('multi-screen entry and QR heading stay distinct from sharing the app', () 
   assert.equal(messages['zh-TW'].shareSign,'拼接');
   assert.equal(messages['zh-TW'].chainTitle,'多機拼接');
 });
+
+import '../tests/constitution.test.mjs';

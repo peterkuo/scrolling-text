@@ -21,6 +21,15 @@
       "scope": "以 QR 碼或連結傳遞文字及樣式，端側依序啟動",
       "reason": "區別拼接與分享工具，實際跨機對齊需多台裝置",
       "version": "v020"
+    },
+    {
+      "id": "keep-scrolling-text",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "🎯 第一層：願景、憲法與真人原話（神聖不可動區）",
+      "scope": "單機播放及多機拼接",
+      "reason": "核對原決議、例外與後續取代範圍，保留已定操作。",
+      "version": "v020"
     }
   ],
   "tasks": [
@@ -28,7 +37,8 @@
       "id": "main",
       "name": "輸入文字、調整樣式、全螢幕播放與退出",
       "sources": [
-        "devices"
+        "devices",
+        "keep-scrolling-text"
       ],
       "environments": [
         {
@@ -128,7 +138,8 @@
       "id": "chain",
       "name": "開啟拼接，將文字及設定帶到另一畫面",
       "sources": [
-        "chain"
+        "chain",
+        "keep-scrolling-text"
       ],
       "environments": [
         {
